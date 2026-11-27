@@ -10,10 +10,10 @@
    plus assets/site.css, assets/site.js, sitemap.xml, robots.txt,
    and a styled 404.html. Run: node build.mjs
    ============================================================ */
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, unlinkSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROJECTS, SERVICES, RECENT, SITE, BOOKS, ACADEMY, POSTS } from './src/data.mjs';
+import { PROJECTS, SERVICES, RECENT, SITE, BOOKS, ACADEMY, POSTS, PROGRAMS, AI_WORKSHOP, AH_WORKSHOP } from './src/data.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const read = p => readFileSync(join(ROOT, p), 'utf8');
@@ -21,6 +21,21 @@ const write = (p, s) => { mkdirSync(dirname(join(ROOT, p)), { recursive: true })
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const byId = id => PROJECTS.find(p => p.id === id);
 const shell = read('src/shell.html');
+
+/* Books used to be duplicated as Academy detail pages. Remove only those
+   retired generated directories so clean URLs cannot survive a rebuild. */
+for (const id of ['your-first-ai-staff', 'japa-free']) {
+  rmSync(join(ROOT, 'resources/academy', id), { recursive: true, force: true });
+}
+
+/* Official Shopify Partners artwork supplied by Jordan. The primary SVG is
+   for light surfaces; Shopify's official inverted PNG is for dark surfaces.
+   No tier, certification, date or profile URL is inferred. */
+function partnerBadge(variant = 'default') {
+  const dark = '<img class="shopify-partner__dark" src="/assets/shopify/shopify-partner-primary-inverted.png" alt="" aria-hidden="true" width="1057" height="176" loading="lazy" decoding="async">';
+  const light = '<img class="shopify-partner__light" src="/assets/shopify/shopify-partner-primary.svg" alt="" aria-hidden="true" width="529" height="88" loading="lazy" decoding="async">';
+  return '<span class="shopify-partner shopify-partner--' + variant + '" data-shopify-partner role="img" aria-label="Shopify Partner">' + light + dark + '</span>';
+}
 
 /* ---------- server-rendered lists (markup identical to the old client builders) ---------- */
 function renderRows() {
@@ -97,19 +112,22 @@ function primaryCta(b, extra) {
     ? btn(b.pdf, 'Download free PDF', true, ' download' + (extra || ''))
     : btn(b.wa, 'Buy on WhatsApp · ' + b.priceLabel, true, ' target="_blank" rel="noopener"' + (extra || ''));
 }
-function renderShelf() {
-  return BOOKS.map((b, i) =>
-    '<article class="shelf-item" data-id="' + b.id + '" style="--bk:' + b.accent[0] + ';--bk-l:' + b.accent[1] + '" data-reveal>' +
-      '<div class="shelf-item__stage">' +
-        '<div class="book3d" data-book="' + b.id + '" data-mode="shelf"><img class="book3d__fallback" src="' + b.covers.a.front + '" alt="' + esc(b.title) + ' - front cover" /></div>' +
+function renderBooks() {
+  return BOOKS.map(b =>
+    '<article class="catalogue-card book-card" data-book-id="' + b.id + '" data-cat="' + esc(b.category) + '" style="--bk:' + b.accent[0] + ';--bk-l:' + b.accent[1] + '" data-reveal>' +
+      '<div class="catalogue-card__media book-card__media">' +
+        '<div class="book3d" data-book="' + b.id + '" data-mode="card" role="img" aria-label="Interactive 3D preview of ' + esc(b.title) + '"><img class="book3d__fallback" src="' + b.covers.a.front + '" alt="' + esc(b.title) + ' - front cover" loading="lazy" decoding="async" /></div>' +
+        '<span class="book-card__price mono">' + esc(b.priceLabel) + '</span>' +
       '</div>' +
-      '<div class="shelf-item__info">' +
-        '<div class="shelf-item__top mono"><span>' + String(i + 1).padStart(2, '0') + ' / ' + String(BOOKS.length).padStart(2, '0') + '</span><span class="price-tag">' + esc(b.priceLabel) + '</span></div>' +
-        '<h2 class="shelf-item__title">' + esc(b.title) + '</h2>' +
-        '<p class="shelf-item__sub">' + esc(b.subtitle) + '</p>' +
-        '<p class="shelf-item__hook">' + esc(b.hook) + '</p>' +
-        '<div class="shelf-item__meta mono">' + esc(b.format) + '</div>' +
-        '<div class="shelf-item__cta">' + btn(b.href, b.pdf ? 'Read free' : 'View book', true) + '</div>' +
+      '<div class="catalogue-card__body">' +
+        '<div class="catalogue-card__meta mono"><span class="catalogue-card__cat">' + esc(b.category) + '</span><span>' + esc(b.format) + '</span></div>' +
+        '<h2 class="catalogue-card__title">' + esc(b.title) + '</h2>' +
+        '<p class="catalogue-card__subtitle">' + esc(b.subtitle) + '</p>' +
+        '<p class="catalogue-card__blurb">' + esc(b.hook) + '</p>' +
+        '<div class="catalogue-card__foot book-card__foot">' +
+          '<span class="catalogue-card__status mono">' + (b.pdf ? 'Free download' : 'Ready now') + '</span>' +
+          '<div class="book-card__actions">' + primaryCta(b) + btn(b.href, 'Learn more', false) + '</div>' +
+        '</div>' +
       '</div>' +
     '</article>').join('\n');
 }
@@ -145,6 +163,49 @@ function renderFaq(faq) {
       '<button type="button" class="acc__q" aria-expanded="false"><span>' + esc(f.q) + '</span><span class="acc__icon" aria-hidden="true"></span></button>' +
       '<div class="acc__a"><p>' + esc(f.a) + '</p></div>' +
     '</div>').join('\n');
+}
+
+/* ---------- academy programme grid + detail pages ---------- */
+const PROG_CATS = ['Bootcamps', 'Workshops'];
+function renderPrograms() {
+  return PROGRAMS.map(p =>
+    '<article class="catalogue-card prog-card" data-cat="' + esc(p.category) + '" data-reveal>' +
+      '<a class="catalogue-card__media prog-card__media" href="/resources/academy/' + p.id + '/" tabIndex="-1" aria-hidden="true"><img src="' + p.image + '" alt="" loading="lazy" /></a>' +
+      '<div class="catalogue-card__body">' +
+        '<div class="catalogue-card__meta mono"><span class="catalogue-card__cat">' + esc(p.category) + '</span><span>' + esc(p.format) + '</span></div>' +
+        '<h2 class="catalogue-card__title">' + esc(p.title) + '</h2>' +
+        '<p class="catalogue-card__blurb">' + esc(p.blurb) + '</p>' +
+        '<div class="catalogue-card__foot">' +
+          '<span class="catalogue-card__status mono">' + esc(p.status) + '</span>' +
+          '<a class="btn catalogue-card__cta prog-card__cta" href="/resources/academy/' + p.id + '/" data-magnetic><span class="btn__bg" aria-hidden="true"></span><span>Learn more</span>' + ARR + '</a>' +
+        '</div>' +
+      '</div>' +
+    '</article>').join('\n');
+}
+function fillProgram(tpl, p) {
+  const sub = (a, html) => { if (!tpl.includes(a)) throw new Error('program template missing: ' + a); tpl = tpl.replace(a, html); };
+  const isWaitlist = p.cta === 'Join the waitlist';
+  const internal = isWaitlist || (p.href && p.href.charAt(0) === '/');
+  const ctaHref = isWaitlist ? '/ahworkshop/' : (p.href || (p.pdf ? p.pdf : p.wa));
+  const ctaAttr = internal ? '' : ' target="_blank" rel="noopener"';
+  const tokens = {
+    '{{PROG_IMAGE}}': p.image,
+    '{{PROG_TITLE}}': esc(p.title),
+    '{{PROG_CATEGORY}}': esc(p.category),
+    '{{PROG_FORMAT}}': esc(p.format),
+    '{{PROG_LEDE}}': esc(p.detail.lede),
+    '{{PROG_STATUS}}': esc(p.status),
+    '{{PROG_CTA}}': esc(p.cta),
+    '{{PROG_CTA_HREF}}': ctaHref,
+    '{{PROG_CTA_ATTR}}': ctaAttr,
+    '{{PROG_NOTE}}': esc(p.detail.note)
+  };
+  for (const [k, v] of Object.entries(tokens)) tpl = tpl.split(k).join(v);
+  sub('<ul class="ws-list" id="progOutcomes"></ul>',
+    '<ul class="ws-list" id="progOutcomes">' + p.detail.outcomes.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>');
+  sub('<ul class="ws-list ws-list--plain" id="progWho"></ul>',
+    '<ul class="ws-list ws-list--plain" id="progWho">' + p.detail.who.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>');
+  return tpl;
 }
 
 /* ---------- book landing fill ---------- */
@@ -247,7 +308,7 @@ function fillPost(tpl, p) {
 }
 
 /* ---------- breadcrumbs (every page except home) ---------- */
-const CRUMB_LABELS = { work: 'Work', about: 'About', contact: 'Contact', resources: 'Resources', books: 'Books', academy: 'Academy', blog: 'Blog' };
+const CRUMB_LABELS = { work: 'Work', about: 'About', contact: 'Contact', resources: 'Resources', books: 'Books', academy: 'Academy', blog: 'Blog', blackfriday: 'Black Friday', aiworkshop: 'AI Workshop', ahworkshop: 'AH Workshop', thankyou: 'Thank you' };
 const HOME_CRUMB = '<a class="crumbs__home" href="/" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.2V21h14V9.2"/><path d="M10 21v-6h4v6"/></svg></a>';
 function renderCrumbs(def) {
   if (def.partial === 'home') return '';
@@ -258,7 +319,7 @@ function renderCrumbs(def) {
     acc += s + '/';
     const last = i === segs.length - 1;
     const label = last
-      ? (def.project ? def.project.title : def.book ? def.book.title : def.post ? def.post.title : def.partial === '404' ? 'Page not found' : CRUMB_LABELS[s] || s)
+      ? (def.project ? def.project.title : def.book ? def.book.title : def.post ? def.post.title : def.program ? def.program.title : def.partial === '404' ? 'Page not found' : CRUMB_LABELS[s] || s)
       : CRUMB_LABELS[s] || s;
     items.push({ href: last ? '' : acc, label });
   });
@@ -273,6 +334,7 @@ const ISLAND = JSON.stringify({
   gifs: Object.fromEntries(PROJECTS.map(p => [p.id, p.media.gif])),
   titles: Object.fromEntries(PROJECTS.map(p => [p.id, p.title])),
   books: Object.fromEntries(BOOKS.map(b => [b.id, { t: b.title, a: [b.covers.a.front, b.covers.a.back], b: [b.covers.b.front, b.covers.b.back], c: b.accent, p: b.priceLabel }])),
+  programs: Object.fromEntries(PROGRAMS.map(p => [p.id, { t: p.title }])),
   posts: Object.fromEntries(POSTS.map(p => [p.id, { t: p.title }]))
 });
 
@@ -300,16 +362,33 @@ const PAGES = [
     ogDesc: 'Everything I teach, written down. Books, a live bootcamp and honest field notes.' },
   { file: 'resources/books/index.html', partial: 'books', path: '/resources/books/', nav: 'resources', curtain: 'Books', ogType: 'website',
     title: 'Books - ' + SITE.name,
-    desc: 'Three books by Jordan Nwachukwu: Attention Hacking (free), Your First AI Staff (₦9,900) and JAPA FREE (₦15,000). Floating 3D previews, two covers each.',
-    ogDesc: 'Three titles, one free. Drag the 3D mockups, flip the covers, read the argument.' },
+    desc: 'Three practical books by Jordan Nwachukwu: Attention Hacking (free), Your First AI Staff (₦9,900) and JAPA FREE (₦15,000). Filter by topic and explore each floating 3D cover.',
+    ogDesc: 'Three practical books. Filter by topic, drag the 3D covers, and get direct access.' },
   { file: 'resources/academy/index.html', partial: 'academy', path: '/resources/academy/', nav: 'resources', curtain: 'Academy', ogType: 'website',
     title: 'Academy - ' + SITE.name,
-    desc: 'The Advanced Attention Hacking Bootcamp: two live weeks on all seven hacks, the Storify framework and live content audits. Waitlist open for Cohort 01.',
-    ogDesc: 'Two live weeks. All seven hacks, the Storify framework, audits of your real content.' },
+    desc: 'Live training programmes by Jordan Nwachukwu: the Advanced Attention Hacking Bootcamp and AI for Founders workshop. Filter by format and open a programme for the full breakdown.',
+    ogDesc: 'Live bootcamps and practical workshops. Filter by format, then open a programme.' },
   { file: 'resources/blog/index.html', partial: 'blog', path: '/resources/blog/', nav: 'resources', curtain: 'Blog', ogType: 'website',
     title: 'Blog - ' + SITE.name,
     desc: 'Field notes by Jordan Nwachukwu on attention, AI staff and funded study abroad - the strongest argument from each book, written free.',
     ogDesc: 'Sourced, dated, honest. The strongest argument from each book, free.' },
+  { file: 'blackfriday/index.html', partial: 'blackfriday', path: '/blackfriday/', nav: 'resources', curtain: 'Black Friday', ogType: 'website',
+    title: 'Black Friday Shopify Offer - ' + SITE.name,
+    desc: 'A limited Black Friday offer from Jordan Nwachukwu: a $1,000 Shopify store build, transferred to you for $200. Only 10 builds available.',
+    ogDesc: 'A $200 Shopify store build, transferred to you. Only 10 available.' },
+  { file: 'aiworkshop/index.html', partial: 'aiworkshop', path: '/aiworkshop/', nav: 'resources', curtain: 'AI Workshop', ogType: 'website',
+    title: 'AI for Founders Workshop - ' + SITE.name,
+    desc: 'A live AI for Founders workshop for ecommerce founders: where AI removes busywork, what to automate first, and how to keep quality control as you scale. $100 (from $300).',
+    ogDesc: 'A live AI workshop for ecommerce founders. $100, from $300.' },
+  { file: 'ahworkshop/index.html', partial: 'ahworkshop', path: '/ahworkshop/', nav: 'resources', curtain: 'AH Workshop', ogType: 'website',
+    title: 'Advanced Attention Hacking Bootcamp - ' + SITE.name,
+    desc: 'Two live weeks on all seven attention hacks, the Storify story marketing framework, and live audits of your real content. Waitlist open for Cohort 01.',
+    ogDesc: 'Two live weeks. All seven hacks, the Storify framework, audits of your real content.' },
+  { file: 'thankyou/index.html', partial: 'thankyou', path: '/thankyou/', nav: '', curtain: 'Thank you', ogType: 'website',
+    title: 'Offer unlocked - ' + SITE.name,
+    desc: 'Your Black Friday offer access is unlocked. Complete your purchase on Selar, then contact Jordan on WhatsApp to redeem your coupon.',
+    ogDesc: 'Your Black Friday offer access is unlocked.',
+    robots: '<meta name="robots" content="noindex, nofollow" />', noCanonical: true },
   ...BOOKS.map(b => ({
     file: 'resources/books/' + b.id + '/index.html', partial: 'book', path: b.href, nav: 'resources',
     curtain: b.title, ogType: 'article', book: b, ogImage: SITE.origin + b.covers.a.front,
@@ -325,6 +404,11 @@ const PAGES = [
     curtain: p.title, ogType: 'article', project: p, ogImage: SITE.origin + p.img,
     title: p.title + ' - ' + SITE.name, desc: p.desc, ogDesc: p.desc
   })),
+  ...PROGRAMS.map(p => ({
+    file: 'resources/academy/' + p.id + '/index.html', partial: 'program', path: '/resources/academy/' + p.id + '/', nav: 'resources',
+    curtain: p.title, ogType: 'website', program: p, ogImage: SITE.origin + p.image,
+    title: p.title + ' - Academy - ' + SITE.name, desc: p.blurb, ogDesc: p.blurb
+  })),
   { file: '404.html', partial: '404', path: '/404.html', nav: '', curtain: '404', ogType: 'website',
     title: 'Page not found - ' + SITE.name, desc: 'This page does not exist.', ogDesc: 'This page does not exist.',
     robots: '<meta name="robots" content="noindex" />', noCanonical: true }
@@ -333,18 +417,20 @@ const PAGES = [
 function emit(def) {
   let pageHtml = read('src/pages/' + def.partial + '.html');
   if (def.partial === 'home') pageHtml = pageHtml.replace('<div id="recentRows"></div>', '<div id="recentRows">\n' + renderRows() + '\n</div>');
+  if (def.partial === 'home') pageHtml = pageHtml.replace('{{PARTNER_TRUST}}', partnerBadge('trust'));
+  if (def.partial === 'about') pageHtml = pageHtml.replace('{{PARTNER_ABOUT}}', partnerBadge('about'));
   if (def.partial === 'work') pageHtml = pageHtml.replace('<section class="cards wrap" id="cards"></section>', '<section class="cards wrap" id="cards">\n' + renderCards() + '\n</section>');
   if (def.partial === 'about') pageHtml = pageHtml.replace('<div id="services"></div>', '<div id="services">\n' + renderServices() + '\n</div>');
   if (def.partial === 'resources') pageHtml = pageHtml.replace('<div id="hubNotes"></div>', '<div id="hubNotes">\n' + renderHubNotes() + '\n</div>');
-  if (def.partial === 'books') pageHtml = pageHtml.replace('<section class="shelf wrap" id="shelf"></section>', '<section class="shelf wrap" id="shelf">\n' + renderShelf() + '\n</section>');
+  if (def.partial === 'books') pageHtml = pageHtml.replace('<section class="catalogue-grid acad-grid books-grid wrap" id="booksGrid" aria-label="Books"></section>', '<section class="catalogue-grid acad-grid books-grid wrap" id="booksGrid" aria-label="Books">\n' + renderBooks() + '\n</section>');
   if (def.partial === 'academy') {
-    pageHtml = pageHtml.replace('<div class="minibooks" id="acadShelf"></div>', '<div class="minibooks" id="acadShelf">\n' + renderMiniBooks() + '\n</div>');
-    pageHtml = pageHtml.replace('<div class="acc" id="acadFaq"></div>', '<div class="acc" id="acadFaq">\n' + renderFaq(ACADEMY.faq) + '\n</div>');
+    pageHtml = pageHtml.replace('<section class="catalogue-grid acad-grid wrap" id="acadGrid" aria-label="Academy programmes"></section>', '<section class="catalogue-grid acad-grid wrap" id="acadGrid" aria-label="Academy programmes">\n' + renderPrograms() + '\n</section>');
   }
   if (def.partial === 'blog') pageHtml = pageHtml.replace('<section class="posts wrap" id="posts"></section>', '<section class="posts wrap" id="posts">\n' + renderBlogIndex() + '\n</section>');
   if (def.partial === 'book') pageHtml = fillBook(pageHtml, def.book);
   if (def.partial === 'post') pageHtml = fillPost(pageHtml, def.post);
   if (def.partial === 'case') pageHtml = fillCase(pageHtml, def.project);
+  if (def.partial === 'program') pageHtml = fillProgram(pageHtml, def.program);
   const crumbs = renderCrumbs(def);
   if (crumbs) {
     const anchor = def.partial === 'post' ? '<header class="post__head">' : def.partial === 'book' ? '<section class="bl-hero wrap">' : '';
@@ -383,7 +469,7 @@ function emit(def) {
     tokens['{{BK_FRONT}}'] = def.book.covers.a.front;
     tokens['{{BK_TITLE}}'] = esc(def.book.title);
   }
-  let html = shell;
+  let html = shell.replace('{{PARTNER_FOOTER}}', partnerBadge('footer'));
   for (const [k, v] of Object.entries(tokens)) html = html.split(k).join(v);
   if (def.noCanonical) html = html.replace('<link rel="canonical" href="' + canonical + '" />\n', '');
   if (html.includes('{{')) throw new Error('unreplaced token in ' + def.file);
@@ -407,7 +493,7 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '  <url>\n    <loc>' + SITE.origin + p.path + '</loc>\n    <lastmod>' + today + '</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>' + prio(p.path) + '</priority>\n  </url>').join('\n') +
   '\n</urlset>\n';
 write('sitemap.xml', sitemap);
-write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /src/\nDisallow: /maintenance.html\nDisallow: /404.html\n\nSitemap: ' + SITE.origin + '/sitemap.xml\n');
+write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /src/\nDisallow: /maintenance.html\nDisallow: /404.html\nDisallow: /thankyou/\n\nSitemap: ' + SITE.origin + '/sitemap.xml\n');
 emitted.push('sitemap.xml', 'robots.txt');
 
 /* ---------- retire the parked SPA fallback (obsolete: real files now) ---------- */

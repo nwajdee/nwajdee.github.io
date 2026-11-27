@@ -3,5 +3,6 @@ Allow: /
 Disallow: /src/
 Disallow: /maintenance.html
 Disallow: /404.html
+Disallow: /thankyou/
 
 Sitemap: https://nwajdee.github.io/sitemap.xml

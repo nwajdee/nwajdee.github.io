@@ -89,7 +89,7 @@ const C = '/assets/books/covers/';
 const U = '/assets/books/ugc/';
 export const BOOKS = [
   {
-    id: 'attention-hacking', title: 'Attention Hacking',
+    id: 'attention-hacking', title: 'Attention Hacking', category: 'Attention',
     subtitle: '7 hacks for creating irresistible content',
     eyebrow: 'Free ebook · 13 chapters + epilogue',
     price: null, priceLabel: 'Free', format: 'PDF · phone or laptop',
@@ -156,7 +156,7 @@ export const BOOKS = [
     desc: 'Attention Hacking by Jordan Nwachukwu - free ebook. The eye-tracking science of why people stop scrolling, and 7 hacks for creating irresistible content.'
   },
   {
-    id: 'your-first-ai-staff', title: 'Your First AI Staff',
+    id: 'your-first-ai-staff', title: 'Your First AI Staff', category: 'AI',
     subtitle: 'One weekend. Zero salary.',
     eyebrow: 'For busy solo business owners · no coding needed',
     price: 9900, priceLabel: '₦9,900', format: 'PDF + prompt pack',
@@ -225,7 +225,7 @@ export const BOOKS = [
     desc: 'Your First AI Staff by Jordan Nwachukwu - ₦9,900. Hire six AI staff in one weekend: content, follow-ups and customer chats. No coding, zero salary.'
   },
   {
-    id: 'japa-free', title: 'JAPA FREE',
+    id: 'japa-free', title: 'JAPA FREE', category: 'Japa',
     subtitle: 'The no-agent guide to fully funded study abroad',
     eyebrow: '2027 intake edition · checked 6-8 Oct 2026',
     price: 15000, priceLabel: '₦15,000', format: 'PDF + fill-in templates',
@@ -347,6 +347,93 @@ export const ACADEMY = {
     { q: 'What does it cost?', a: 'Cohort 01 pricing is announced with the schedule to the waitlist. No charge to join the waitlist.' }
   ],
   waitlist: 'mailto:nwajdee1@gmail.com?subject=' + encodeURIComponent('Bootcamp waitlist · Advanced Attention Hacking') + '&body=' + encodeURIComponent('Hi Jordan, add me to the Advanced Attention Hacking Bootcamp waitlist.\n\nName:\nWhat I sell / post:\nMy biggest content struggle:')
+};
+
+/* ============================================================
+   ACADEMY PROGRAMS - the home page grid + dedicated detail pages.
+   category drives the filter chips; cta/price/status drive the
+   card footer and the detail-page call to action.
+   ============================================================ */
+export const PROGRAMS = [
+  {
+    id: 'ai-for-business',
+    title: 'AI for Founders',
+    category: 'Workshops',
+    format: 'Live online workshop',
+    status: 'Enrolling · 2026 cohort',
+    blurb: 'A live working session for ecommerce founders: where AI removes busywork from your store, what to automate first, and how to keep quality control as you scale.',
+    image: '/assets/ai-studio.jpg',
+    href: '/aiworkshop/',
+    cta: 'Get the $100 ticket',
+    price: { old: '$300', now: '$100', save: 'Save $200' },
+    detail: {
+      lede: 'Most founders do not need another AI tool. They need to know which job to hand over first, and where the guardrails are. This is a live, practical session built around real ecommerce workflows - not a feature tour.',
+      outcomes: [
+        'Find the highest-impact AI use cases in your business',
+        'Build practical workflows for content, support and follow-up',
+        'Learn the guardrails that keep your brand and customers safe',
+        'Leave with an action plan you can apply immediately'
+      ],
+      who: [
+        'Ecommerce founders doing content, support and sales alone',
+        'Operators who want to automate follow-up without losing the personal touch',
+        'Marketers who need a safe first step into AI'
+      ],
+      note: 'Live online. Date and access details are shared with ticket holders.'
+    }
+  },
+  {
+    id: 'attention-hacking',
+    title: 'Advanced Attention Hacking Bootcamp',
+    category: 'Bootcamps',
+    format: '2 weeks · live online · small cohort',
+    status: 'Waitlist open · Cohort 01',
+    blurb: 'The book gives you the seven hacks. The bootcamp makes them reflex: two live weeks deep-diving every hack, the Storify story marketing framework, and audits of your real content - not hypothetical examples.',
+    image: '/assets/books/ugc/attention-hacking-1.jpg',
+    cta: 'Join the waitlist',
+    price: null,
+    detail: {
+      lede: 'Two live weeks that take the seven hacks from something you have read to something you do without thinking. Every session works on your real feed, your real posts, your real pages.',
+      outcomes: [
+        'All 7 hacks, deep - taught live with labs and teardowns, not a recap',
+        'The Storify story marketing framework: character, conflict and relatability as a system',
+        'Live content audits of your actual posts, with fixes you can ship that week',
+        'A capstone seven-hack content plan for your business, reviewed live'
+      ],
+      who: [
+        'Readers of Attention Hacking who want the hacks drilled, not just read',
+        'Creators and vendors whose content is good but invisible',
+        'Marketers who want their real posts audited by someone who ships',
+        'Founders writing their own copy and tired of guessing'
+      ],
+      note: 'No charge to join the waitlist. Dates, price and seat count go to the list before public announcement.'
+    }
+  }
+];
+
+/* Dedicated workshop landing pages (top-level routes, also surfaced in Resources). */
+export const AI_WORKSHOP = {
+  name: 'AI for Founders',
+  price: { old: '$300', now: '$100', save: 'Save $200' },
+  lede: 'A live session on where AI can remove busywork from your store, what to automate first, and how to keep quality control as you scale.',
+  outcomes: [
+    'Find the highest-impact AI use cases in your business',
+    'Build practical workflows for content, support and follow-up',
+    'Learn the guardrails that keep your brand and customers safe',
+    'Leave with an action plan you can apply immediately'
+  ],
+  note: 'Selar payment link coming soon.'
+};
+
+export const AH_WORKSHOP = {
+  name: ACADEMY.name,
+  status: ACADEMY.status,
+  lede: ACADEMY.lede,
+  pillars: ACADEMY.pillars,
+  weeks: ACADEMY.weeks,
+  who: ACADEMY.who,
+  faq: ACADEMY.faq,
+  waitlist: ACADEMY.waitlist
 };
 
 export const POSTS = [

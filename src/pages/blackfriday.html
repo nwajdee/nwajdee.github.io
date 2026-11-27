@@ -1,0 +1,70 @@
+<div class="page" id="page-blackfriday" data-page="blackfriday">
+  <section class="bf-hero wrap">
+    <div class="bf-hero__grid">
+      <h1 class="bf-hero__title" data-reveal>Black Friday.<br><span>Built to move.</span></h1>
+      <div class="bf-hero__copy" data-reveal>
+        <p>Launch the Shopify store your brand has been delaying - built, configured and transferred to you, at the lowest price of the year.</p>
+        <div class="bf-hero__facts mono"><span>10 Black Friday Shopify builds</span><span>Built to transfer</span><span>2026 offer</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bf-offers wrap" aria-label="Black Friday offer">
+    <article class="bf-offer bf-offer--shopify" data-reveal>
+      <div class="bf-offer__top mono"><span>Limited to 10 customers</span><span class="bf-offer__discount">90% OFF</span></div>
+      <div class="bf-offer__body">
+        <h2 class="bf-offer__title">A $1,000 Shopify store, built and transferred to you.</h2>
+        <p class="bf-offer__lede">One focused build for ecommerce founders who need a real storefront live—not another template to figure out alone.</p>
+        <div class="bf-price"><span class="bf-price__old">$1,000</span><span class="bf-price__now">$200</span><span class="bf-price__save mono">Save $800</span></div>
+        <ul class="bf-list">
+          <li>Responsive, mobile-first Shopify storefront</li>
+          <li>Product upload for the items you provide</li>
+          <li>Payment, shipping and tax configuration</li>
+          <li>Domain mapping and end-to-end checkout testing</li>
+          <li>30 days of post-launch support and handover</li>
+          <li>Three-week project delivery window</li>
+        </ul>
+        <div class="bf-offer__actions">
+          <button type="button" class="btn btn--solid" data-offer-modal-open><span class="btn__bg" aria-hidden="true"></span><span>Unlock the $200 offer</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></button>
+          <p class="bf-offer__note">Unlock your access, pay securely on Selar, then redeem your coupon with Jordan on WhatsApp.</p>
+        </div>
+      </div>
+      <div class="bf-offer__foot mono"><span>Unlock</span><span aria-hidden="true">→</span><span>Pay on Selar</span><span aria-hidden="true">→</span><span>Redeem on WhatsApp</span></div>
+    </article>
+  </section>
+
+  <section class="bf-process wrap" aria-labelledby="bfProcessTitle">
+    <div class="bf-process__head" data-reveal>
+      <h2 id="bfProcessTitle">How the Shopify offer works</h2>
+      <p>No mystery checkout. Three clear steps from offer access to project kickoff.</p>
+    </div>
+    <div class="bf-process__steps">
+      <div class="bf-step" data-reveal><span class="bf-step__num mono">01</span><h3>Unlock your access</h3><p>Drop your name and email to join the Black Friday list and reserve offer access.</p></div>
+      <div class="bf-step" data-reveal><span class="bf-step__num mono">02</span><h3>Pay on Selar</h3><p>Continue to the secure Selar checkout and complete the $200 purchase.</p></div>
+      <div class="bf-step" data-reveal><span class="bf-step__num mono">03</span><h3>Redeem on WhatsApp</h3><p>Send your payment confirmation to Jordan on WhatsApp to receive your coupon and kickoff details.</p></div>
+    </div>
+  </section>
+
+  <section class="bf-terms wrap" data-reveal>
+    <p class="mono">Offer notes</p>
+    <p>Only 10 Shopify service packs are available. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.</p>
+  </section>
+
+  <p class="bf-setup-note wrap" id="bfSetupNote" hidden>Setup needed: add the Kit form ID in <span class="mono">src/shell.html</span> before publishing.</p>
+
+<dialog class="bf-modal" id="bfOfferModal" role="dialog" aria-labelledby="bfModalTitle" aria-describedby="bfModalDesc">
+  <div class="bf-modal__inner">
+    <button type="button" class="bf-modal__close" data-offer-modal-close aria-label="Close offer signup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 class="bf-modal__title" id="bfModalTitle">Unlock the $200 Shopify offer.</h2>
+    <p class="bf-modal__desc" id="bfModalDesc">Save your details to the Black Friday list, then continue to secure payment on Selar.</p>
+    <form id="bfOfferForm" novalidate>
+      <div class="field"><label for="bf-name">Your name</label><input id="bf-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" required /><span class="err">Please add your name.</span></div>
+      <div class="field"><label for="bf-email">Email address</label><input id="bf-email" name="email" type="email" autocomplete="email" placeholder="jane@brand.com" required /><span class="err">Add a valid email.</span></div>
+      <p class="bf-modal__fine">By continuing, you agree to receive emails about this offer. Your details are saved to Jordan’s Kit list with the <span class="mono">BF2026_shopify</span> tag.</p>
+      <p class="form-err" id="bfFormErr" role="alert" hidden></p>
+      <button type="submit" class="btn btn--solid bf-modal__submit"><span class="btn__bg" aria-hidden="true"></span><span>Continue to secure payment</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></button>
+      <p class="bf-modal__safe mono">Secure checkout powered by Selar</p>
+    </form>
+  </div>
+</dialog>
+</div>

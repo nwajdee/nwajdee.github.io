@@ -19,8 +19,8 @@
   const DATA = window.__JN || {imgs:{},titles:{},books:{},posts:{}};
   const imgOf = id => DATA.imgs[id];
 
-  const labels={home:'Home',work:'Work',about:'About',contact:'Contact',resources:'Resources',books:'Books',academy:'Academy',blog:'Blog'};
-  const RESFAM=['resources','books','academy','blog','book','post'];
+  const labels={home:'Home',work:'Work',about:'About',contact:'Contact',resources:'Resources',books:'Books',academy:'Academy',blog:'Blog',blackfriday:'Black Friday',aiworkshop:'AI Workshop',ahworkshop:'AH Workshop',program:'Programme',thankyou:'Thank you'};
+  const RESFAM=['resources','books','academy','blog','blackfriday','aiworkshop','ahworkshop','book','post','program'];
   let current = ($('.page') && $('.page').dataset.page) || 'home';
   let transitioning=false, pendingPop=null;
   function flushPop(){ if(pendingPop){ const p=pendingPop; pendingPop=null; go(p.url,{push:false,restoreY:p.y}); } }
@@ -36,7 +36,12 @@
     if(r==='/resources/books') return {name:'books',id:null};
     if(r==='/resources/academy') return {name:'academy',id:null};
     if(r==='/resources/blog') return {name:'blog',id:null};
+    if(r==='/blackfriday') return {name:'blackfriday',id:null};
+    if(r==='/aiworkshop') return {name:'aiworkshop',id:null};
+    if(r==='/ahworkshop') return {name:'ahworkshop',id:null};
+    if(r==='/thankyou') return {name:'thankyou',id:null};
     if(r.indexOf('/resources/books/')===0){ const id=r.slice(17); return DATA.books&&DATA.books[id]?{name:'book',id:id}:null; }
+    if(r.indexOf('/resources/academy/')===0){ const id=r.slice(19); return id&&DATA.programs&&DATA.programs[id]?{name:'program',id:id}:null; }
     if(r.indexOf('/resources/blog/')===0){ const id=r.slice(16); return DATA.posts&&DATA.posts[id]?{name:'post',id:id}:null; }
     if(r.indexOf('/work/')===0){ const id=r.slice(6); return imgOf(id)?{name:'project',id:id}:null; }
     return null;
@@ -44,6 +49,7 @@
   function pathOf(name,id){
     if(name==='project'&&id) return '/work/'+id+'/';
     if(name==='book'&&id) return '/resources/books/'+id+'/';
+    if(name==='program'&&id) return '/resources/academy/'+id+'/';
     if(name==='post'&&id) return '/resources/blog/'+id+'/';
     if(name==='books') return '/resources/books/';
     if(name==='academy') return '/resources/academy/';
@@ -529,6 +535,79 @@
     input.addEventListener('input',()=>{ if(field.classList.contains('invalid')) field.classList.toggle('invalid',!valid()); });
   }
 
+  /* ---------- Black Friday offer capture ---------- */
+  function bindBlackFriday(){
+    const page=$('#page-blackfriday'); if(!page||page.__bfBound) return; page.__bfBound=true;
+    const cfg=window.__BF_CONFIG||{};
+    const missing=v=>!v||/^REPLACE_/i.test(String(v).trim());
+    const setup=$('#bfSetupNote',page);
+    if(setup) setup.hidden=!missing(cfg.kitFormId)&&!missing(cfg.workshopCheckoutUrl);
+    const modal=$('#bfOfferModal',page), form=$('#bfOfferForm',page);
+    if(!modal||!form) return;
+    const err=$('#bfFormErr',form), btn=$('button[type="submit"]',form);
+    const name=$('#bf-name',form), email=$('#bf-email',form);
+    const workshopBtn=$('[data-workshop-checkout]',page), workshopMsg=$('#bfWorkshopMsg',page);
+    const ac=new AbortController(), signal=ac.signal;
+    let returnFocus=null, dead=false;
+    const clearError=()=>{ err.hidden=true; err.textContent=''; };
+    const fail=msg=>{ setBusy(btn,false); err.hidden=false; err.textContent=msg; };
+    function openModal(e){
+      if(modal.open) return;
+      returnFocus=e&&e.currentTarget;
+      clearError();
+      if(typeof modal.showModal==='function') modal.showModal(); else modal.setAttribute('open','');
+      lockScroll(true);
+      requestAnimationFrame(()=>{ if(name) name.focus({preventScroll:true}); });
+    }
+    function closeModal(){
+      if(!modal.open&&!modal.hasAttribute('open')) return;
+      if(typeof modal.close==='function') modal.close(); else modal.removeAttribute('open');
+      lockScroll(false);
+      if(returnFocus&&returnFocus.isConnected) returnFocus.focus({preventScroll:true});
+    }
+    function validateField(field){
+      const input=field.querySelector('input,select,textarea'); if(!input) return true;
+      const v=input.value.trim();
+      let ok=!input.required||!!v;
+      if(input.type==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) ok=false;
+      field.classList.toggle('invalid',!ok); return ok;
+    }
+    $$('[data-offer-modal-open]',page).forEach(el=>el.addEventListener('click',openModal,{signal}));
+    $$('[data-offer-modal-close]',modal).forEach(el=>el.addEventListener('click',closeModal,{signal}));
+    modal.addEventListener('cancel',e=>{ e.preventDefault(); closeModal(); },{signal});
+    modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); },{signal});
+    modal.addEventListener('close',()=>{ lockScroll(false); if(returnFocus&&returnFocus.isConnected) returnFocus.focus({preventScroll:true}); },{signal});
+    form.addEventListener('input',e=>{ const f=e.target.closest('.field'); if(f&&f.classList.contains('invalid')) validateField(f); clearError(); },{signal});
+    form.addEventListener('submit',async e=>{
+      e.preventDefault(); if(btn.disabled) return;
+      const fields=$$('.field',form); let allOk=true;
+      fields.forEach(f=>{ if(!validateField(f)) allOk=false; });
+      if(!allOk){ const first=$('.field.invalid input,.field.invalid select,.field.invalid textarea',form); if(first)first.focus(); return; }
+      clearError();
+      if(missing(cfg.kitFormId)){ fail('Offer signup is not connected yet. Please try again shortly.'); return; }
+      if(missing(cfg.shopifyCheckoutUrl)){ fail('The secure checkout link is not available yet. Please try again shortly.'); return; }
+      setBusy(btn,true,'Saving your access…');
+      try{
+        const good=await kitOk(await kitPost(cfg.kitFormId,kitData(email.value.trim(),name.value.trim())));
+        if(!good) throw new Error('kit failed');
+        if(dead) return;
+        window.location.assign(cfg.shopifyCheckoutUrl);
+      }catch(_){ if(!dead) fail('We couldn’t save your details just now. Check your connection and try again.'); }
+    },{signal});
+    if(workshopBtn) workshopBtn.addEventListener('click',()=>{
+      if(missing(cfg.workshopCheckoutUrl)){
+        if(workshopMsg){ workshopMsg.hidden=false; workshopMsg.textContent='Ticket checkout link coming soon.'; }
+        return;
+      }
+      window.location.assign(cfg.workshopCheckoutUrl);
+    },{signal});
+    pageCleanup.push(()=>{
+      dead=true; ac.abort();
+      if(modal.open) modal.close();
+      lockScroll(false);
+    });
+  }
+
   /* ============================================================
      3D BOOK VIEWER - three.js lazy module, one damped rAF per
      scene, IO pause offscreen, pixel-ratio cap, full dispose.
@@ -666,7 +745,7 @@
       softbox(5,3,new THREE.Color(.24,.31,.62),[-5,1,0],[0,Math.PI/2,0]);
       softbox(6,4,new THREE.Color(1.15,1.15,1.2),[0,1,5],[0,Math.PI,0]);
       softbox(5,2.5,new THREE.Color(meta.c[0]).multiplyScalar(1.5),[0,-4,1.5],[-Math.PI/2,0,0]);
-      envRT=pm.fromScene(es,.05);
+      envRT=pm.fromScene(es,.035);
       scene.environment=envRT.texture;
       es.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); });
       pm.dispose();
@@ -797,6 +876,39 @@
     pageCleanup.push(()=>{ io.disconnect(); bar.classList.remove('show'); });
   }
 
+  /* ---------- shared catalogue filter (Academy + Books) ---------- */
+  function bindCatalogueFilter(page, cardSelector, emptySelector){
+    const chips=$$('.chip',page), cards=$$(cardSelector,page), empty=$(emptySelector,page);
+    if(!chips.length) return;
+    const ac=new AbortController();
+    chips.forEach(ch=>ch.addEventListener('click',()=>{
+      chips.forEach(c=>{ const on=c===ch; c.classList.toggle('is-on',on); c.setAttribute('aria-pressed',String(on)); });
+      const f=ch.dataset.filter; let n=0;
+      cards.forEach(c=>{ const show=f==='all'||c.dataset.cat===f; c.classList.toggle('is-hidden',!show); if(show)n++; });
+      if(empty)empty.hidden=n>0;
+      if(hasST)window.ScrollTrigger.refresh();
+      if(lenis)lenis.resize();
+    },{signal:ac.signal}));
+    pageCleanup.push(()=>ac.abort());
+  }
+
+  /* ---------- standalone workshop checkout (AI for Founders) ---------- */
+  function bindWorkshopCheckout(page){
+    const btn=$('[data-workshop-checkout]',page), msg=$('#aiWorkshopMsg',page);
+    if(!btn) return;
+    const cfg=window.__BF_CONFIG||{};
+    const missing=v=>!v||/^REPLACE_/i.test(String(v).trim());
+    const ac=new AbortController();
+    btn.addEventListener('click',()=>{
+      if(missing(cfg.workshopCheckoutUrl)){
+        if(msg){ msg.hidden=false; msg.textContent='Ticket checkout link coming soon.'; }
+        return;
+      }
+      window.location.assign(cfg.workshopCheckoutUrl);
+    },{signal:ac.signal});
+    pageCleanup.push(()=>ac.abort());
+  }
+
   /* ---------- blog topic filter ---------- */
   function bindBlogFilter(page){
     const chips=$$('.chip',page), cards=$$('.post-card',page), empty=$('#postsEmpty',page);
@@ -843,7 +955,11 @@
     if(current==='contact') bindForm();
     if(current==='books'||current==='book') initBookScopes(page);
     if(current==='book'){ initBuybar(page); bindAcc($('#bkFaq',page)); }
-    if(current==='academy'){ bindAcc($('#acadFaq',page)); bindWaitlist(); }
+    if(current==='academy') bindCatalogueFilter(page,'.prog-card','#acadEmpty');
+    if(current==='books') bindCatalogueFilter(page,'.book-card','#booksEmpty');
+    if(current==='ahworkshop') bindWaitlist();
+    if(current==='blackfriday') bindBlackFriday();
+    if(current==='aiworkshop') bindWorkshopCheckout(page);
     if(current==='blog') bindBlogFilter(page);
     if(current==='project'){
       /* case videos: play in view, pause out of view; click / key toggles */

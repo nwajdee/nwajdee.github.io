@@ -1,10 +1,17 @@
 <div class="page" id="page-books" data-page="books">
   <section class="res-head wrap">
     <h1 class="res-head__title" data-reveal>Books</h1>
-    <p class="res-head__sub" data-reveal>Three titles, one promise: everything inside is sourced and everything honest is stated. Drag a book to turn it in your hands. Then open the sales page for the full argument.</p>
+    <p class="res-head__sub" data-reveal>Three practical books for founders, creators and Nigerians building a route abroad. Every claim is sourced, every limit is stated, and the free one stays free. Filter by topic, drag a floating cover, then read the book or get immediate access.</p>
+    <div class="chips" role="group" aria-label="Filter books by topic" data-reveal>
+      <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-filter="Attention" aria-pressed="false">Attention</button>
+      <button type="button" class="chip" data-filter="AI" aria-pressed="false">AI</button>
+      <button type="button" class="chip" data-filter="Japa" aria-pressed="false">Japa</button>
+    </div>
   </section>
 
-  <section class="shelf wrap" id="shelf"></section>
+  <section class="catalogue-grid acad-grid books-grid wrap" id="booksGrid" aria-label="Books"></section>
+  <p class="posts-empty mono" id="booksEmpty" hidden>No books in this topic yet - the shelf grows with each new edition.</p>
 
   <section class="shelf-x wrap" data-reveal>
     <div class="shelf-x__copy">
