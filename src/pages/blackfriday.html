@@ -9,9 +9,28 @@
     </div>
   </section>
 
+  <section class="bf-countdown wrap" aria-label="Black Friday offer countdown">
+    <div class="bf-countdown__inner" data-bf-countdown>
+      <p class="bf-countdown__label mono">Black Friday offer ends in</p>
+      <div class="bf-countdown__units" role="timer" aria-live="off" aria-label="Time remaining until the Black Friday offer ends">
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-days>--</span><span class="bf-countdown__name">Days</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-hours>--</span><span class="bf-countdown__name">Hours</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-minutes>--</span><span class="bf-countdown__name">Minutes</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-seconds>--</span><span class="bf-countdown__name">Seconds</span></div>
+      </div>
+      <p class="bf-countdown__note mono" data-countdown-status>November 30, 2026 · 11:59 PM EST</p>
+    </div>
+  </section>
+
   <section class="bf-offers wrap" aria-label="Black Friday offer">
     <article class="bf-offer bf-offer--shopify" data-reveal>
-      <div class="bf-offer__top mono"><span>Limited to 10 customers</span><span class="bf-offer__discount">90% OFF</span></div>
+      <div class="bf-offer__top mono"><span>Limited to 10 customers</span><span class="bf-offer__discount">80% OFF</span></div>
+      <figure class="bf-offer__poster">
+        <img src="/assets/blackfriday-offer-poster.png" alt="Black Friday Shopify web design offer: save 80% on a $1,000 website for $200, limited to 10 customers." width="1264" height="848" loading="eager" decoding="async">
+      </figure>
       <div class="bf-offer__body">
         <h2 class="bf-offer__title">A $1,000 Shopify store, built and transferred to you.</h2>
         <p class="bf-offer__lede">One focused build for ecommerce founders who need a real storefront live—not another template to figure out alone.</p>
@@ -47,6 +66,8 @@
     <p class="mono">Offer notes</p>
     <p>Only 10 Shopify offer slots are available and will be offer strictly on first come first served basis. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.</p>
   </section>
+
+  {{RECENT_WORK}}
 
 <dialog class="bf-modal" id="bfOfferModal" role="dialog" aria-labelledby="bfModalTitle" aria-describedby="bfModalDesc">
   <div class="bf-modal__inner">

@@ -47,6 +47,15 @@ function renderRows() {
       '<div class="work-row__meta"><span class="work-row__cat">' + esc(p.cat) + '</span><span class="work-row__year">' + esc(p.year) + '</span></div></a>';
   }).join('\n');
 }
+function renderRecentWorkSection() {
+  return '<section class="work-rows wrap" aria-label="Recent work">\n' +
+    '  <div class="sec-label micro" data-reveal>Recent work</div>\n' +
+    '  <div id="recentRows">' + renderRows() + '</div>\n' +
+    '  <div class="work-rows__foot" data-reveal>\n' +
+    '    <span class="magnetic" data-magnetic><a href="/work/" class="btn" data-route="work"><span class="btn__bg"></span><span>More work</span><span class="count">' + PROJECTS.length + '</span></a></span>\n' +
+    '  </div>\n' +
+    '</section>';
+}
 function renderCards() {
   return PROJECTS.map((p, i) =>
     '<article class="card" data-id="' + p.id + '" style="z-index:' + (i + 1) + '">' +
@@ -420,7 +429,7 @@ const PAGES = [
 
 function emit(def) {
   let pageHtml = read('src/pages/' + def.partial + '.html');
-  if (def.partial === 'home') pageHtml = pageHtml.replace('<div id="recentRows"></div>', '<div id="recentRows">\n' + renderRows() + '\n</div>');
+  if (pageHtml.includes('{{RECENT_WORK}}')) pageHtml = pageHtml.replace('{{RECENT_WORK}}', renderRecentWorkSection());
   if (def.partial === 'home') pageHtml = pageHtml.replace('{{PARTNER_TRUST}}', partnerBadge('trust'));
   if (def.partial === 'about') pageHtml = pageHtml.replace('{{PARTNER_ABOUT}}', partnerBadge('about'));
   if (def.partial === 'work') pageHtml = pageHtml.replace('<section class="cards wrap" id="cards"></section>', '<section class="cards wrap" id="cards">\n' + renderCards() + '\n</section>');

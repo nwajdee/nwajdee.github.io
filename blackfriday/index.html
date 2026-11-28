@@ -176,9 +176,28 @@
     </div>
   </section>
 
+  <section class="bf-countdown wrap" aria-label="Black Friday offer countdown">
+    <div class="bf-countdown__inner" data-bf-countdown>
+      <p class="bf-countdown__label mono">Black Friday offer ends in</p>
+      <div class="bf-countdown__units" role="timer" aria-live="off" aria-label="Time remaining until the Black Friday offer ends">
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-days>--</span><span class="bf-countdown__name">Days</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-hours>--</span><span class="bf-countdown__name">Hours</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-minutes>--</span><span class="bf-countdown__name">Minutes</span></div>
+        <span class="bf-countdown__sep" aria-hidden="true">:</span>
+        <div class="bf-countdown__unit"><span class="bf-countdown__value" data-countdown-seconds>--</span><span class="bf-countdown__name">Seconds</span></div>
+      </div>
+      <p class="bf-countdown__note mono" data-countdown-status>November 30, 2026 · 11:59 PM EST</p>
+    </div>
+  </section>
+
   <section class="bf-offers wrap" aria-label="Black Friday offer">
     <article class="bf-offer bf-offer--shopify" data-reveal>
-      <div class="bf-offer__top mono"><span>Limited to 10 customers</span><span class="bf-offer__discount">90% OFF</span></div>
+      <div class="bf-offer__top mono"><span>Limited to 10 customers</span><span class="bf-offer__discount">80% OFF</span></div>
+      <figure class="bf-offer__poster">
+        <img src="/assets/blackfriday-offer-poster.png" alt="Black Friday Shopify web design offer: save 80% on a $1,000 website for $200, limited to 10 customers." width="1264" height="848" loading="eager" decoding="async">
+      </figure>
       <div class="bf-offer__body">
         <h2 class="bf-offer__title">A $1,000 Shopify store, built and transferred to you.</h2>
         <p class="bf-offer__lede">One focused build for ecommerce founders who need a real storefront live—not another template to figure out alone.</p>
@@ -214,6 +233,18 @@
     <p class="mono">Offer notes</p>
     <p>Only 10 Shopify offer slots are available and will be offer strictly on first come first served basis. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.</p>
   </section>
+
+  <section class="work-rows wrap" aria-label="Recent work">
+  <div class="sec-label micro" data-reveal>Recent work</div>
+  <div id="recentRows"><a class="work-row" data-id="jmks" href="/work/jmks/" aria-label="JMK&#39;s Hair - Beauty &amp; Ecommerce"><div class="work-row__thumb"><img src="/assets/work/jmks-cover.jpg" alt="" loading="lazy"></div><h3 class="work-row__title">JMK&#39;s Hair</h3><div class="work-row__meta"><span class="work-row__cat">Beauty &amp; Ecommerce</span><span class="work-row__year">2018</span></div></a>
+<a class="work-row" data-id="bonita" href="/work/bonita/" aria-label="Bonita Foods - Ecom Design &amp; Development"><div class="work-row__thumb"><img src="/assets/work/bonita-cover.jpg" alt="" loading="lazy"></div><h3 class="work-row__title">Bonita Foods</h3><div class="work-row__meta"><span class="work-row__cat">Ecom Design &amp; Development</span><span class="work-row__year">2024</span></div></a>
+<a class="work-row" data-id="rachy" href="/work/rachy/" aria-label="Rachy Clothing - Ecom Design &amp; Development"><div class="work-row__thumb"><img src="/assets/work/rachy-cover.jpg" alt="" loading="lazy"></div><h3 class="work-row__title">Rachy Clothing</h3><div class="work-row__meta"><span class="work-row__cat">Ecom Design &amp; Development</span><span class="work-row__year">2024</span></div></a>
+<a class="work-row" data-id="camille" href="/work/camille/" aria-label="Camille Bisou - Ecom Design &amp; Development"><div class="work-row__thumb"><img src="/assets/work/camille-cover.jpg" alt="" loading="lazy"></div><h3 class="work-row__title">Camille Bisou</h3><div class="work-row__meta"><span class="work-row__cat">Ecom Design &amp; Development</span><span class="work-row__year">2023</span></div></a>
+<a class="work-row" data-id="ai-studio" href="/work/ai-studio/" aria-label="AI Video Studio - Product &amp; Development"><div class="work-row__thumb"><img src="/assets/work/ai-studio-cover.jpg" alt="" loading="lazy"></div><h3 class="work-row__title">AI Video Studio</h3><div class="work-row__meta"><span class="work-row__cat">Product &amp; Development</span><span class="work-row__year">2025</span></div></a></div>
+  <div class="work-rows__foot" data-reveal>
+    <span class="magnetic" data-magnetic><a href="/work/" class="btn" data-route="work"><span class="btn__bg"></span><span>More work</span><span class="count">11</span></a></span>
+  </div>
+</section>
 
 <dialog class="bf-modal" id="bfOfferModal" role="dialog" aria-labelledby="bfModalTitle" aria-describedby="bfModalDesc">
   <div class="bf-modal__inner">
@@ -275,6 +306,7 @@
 window.__BF_CONFIG={
   kitFormId:'10256435',
   kitTag:'BF2026_shopify',
+  offerDeadline:'2026-11-30T23:59:59-05:00',
   shopifyCheckoutUrl:'https://selar.com/189697cp9i',
   workshopCheckoutUrl:'REPLACE_WITH_WORKSHOP_SELAR_URL'
 };

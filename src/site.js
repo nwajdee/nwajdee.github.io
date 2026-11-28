@@ -535,6 +535,37 @@
     input.addEventListener('input',()=>{ if(field.classList.contains('invalid')) field.classList.toggle('invalid',!valid()); });
   }
 
+  /* ---------- Black Friday countdown ---------- */
+  function bindBlackFridayCountdown(page){
+    const root=$('[data-bf-countdown]',page); if(!root||root.__countdownBound) return; root.__countdownBound=true;
+    const cfg=window.__BF_CONFIG||{};
+    const deadline=Date.parse(cfg.offerDeadline||'');
+    const status=$('[data-countdown-status]',root), timer=$('[role="timer"]',root);
+    const fields={days:$('[data-countdown-days]',root),hours:$('[data-countdown-hours]',root),minutes:$('[data-countdown-minutes]',root),seconds:$('[data-countdown-seconds]',root)};
+    if(!Number.isFinite(deadline)){
+      Object.values(fields).forEach(el=>{ if(el) el.textContent='--'; });
+      if(status) status.textContent='Countdown unavailable.';
+      return;
+    }
+    const pad=n=>String(n).padStart(2,'0');
+    let interval=null;
+    function render(){
+      const remaining=Math.max(0,deadline-Date.now());
+      const total=Math.floor(remaining/1000);
+      const parts={days:Math.floor(total/86400),hours:Math.floor(total%86400/3600),minutes:Math.floor(total%3600/60),seconds:total%60};
+      Object.keys(parts).forEach(key=>{ if(fields[key]) fields[key].textContent=pad(parts[key]); });
+      if(timer) timer.setAttribute('aria-label',parts.days+' days, '+parts.hours+' hours, '+parts.minutes+' minutes and '+parts.seconds+' seconds remaining');
+      if(remaining<=0){
+        root.classList.add('is-expired');
+        if(status) status.textContent='This Black Friday offer has ended.';
+        if(interval){ clearInterval(interval); interval=null; }
+      }
+    }
+    render();
+    if(deadline>Date.now()) interval=setInterval(render,1000);
+    pageCleanup.push(()=>{ if(interval) clearInterval(interval); });
+  }
+
   /* ---------- Black Friday offer capture ---------- */
   function bindBlackFriday(){
     const page=$('#page-blackfriday'); if(!page||page.__bfBound) return; page.__bfBound=true;
@@ -929,15 +960,13 @@
     splitName(); splitWords();
     initReveals(page);
     bindMagnetic(page);
-    if(current==='home'){
-      const recentWrap=$('#recentRows');
-      if(recentWrap){
-        const over=e=>{const r=e.target.closest('.work-row'); if(r)showPreview(r.dataset.id);};
-        const leave=()=>hidePreview();
-        recentWrap.addEventListener('mouseover',over);
-        recentWrap.addEventListener('mouseleave',leave);
-        pageCleanup.push(()=>{recentWrap.removeEventListener('mouseover',over);recentWrap.removeEventListener('mouseleave',leave);});
-      }
+    const recentWrap=$('#recentRows',page);
+    if(recentWrap){
+      const over=e=>{const r=e.target.closest('.work-row'); if(r)showPreview(r.dataset.id);};
+      const leave=()=>hidePreview();
+      recentWrap.addEventListener('mouseover',over);
+      recentWrap.addEventListener('mouseleave',leave);
+      pageCleanup.push(()=>{recentWrap.removeEventListener('mouseover',over);recentWrap.removeEventListener('mouseleave',leave);});
     }
     if(current==='work'){
       const cardsWrap=$('#cards');
@@ -956,7 +985,7 @@
     if(current==='academy') bindCatalogueFilter(page,'.prog-card','#acadEmpty');
     if(current==='books') bindCatalogueFilter(page,'.book-card','#booksEmpty');
     if(current==='ahworkshop') bindWaitlist();
-    if(current==='blackfriday') bindBlackFriday();
+    if(current==='blackfriday'){ bindBlackFridayCountdown(page); bindBlackFriday(); }
     if(current==='aiworkshop') bindWorkshopCheckout(page);
     if(current==='blog') bindBlogFilter(page);
     if(current==='project'){

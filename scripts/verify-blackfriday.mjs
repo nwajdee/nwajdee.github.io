@@ -94,10 +94,33 @@ assert.ok(jmks.includes('class="screen screen--portrait"'), 'the mobile recordin
 assert.match(blackFriday, /<h1[^>]*>[^<]*Black Friday/i, 'Black Friday page needs a clear h1');
 const heroTitle = blackFriday.match(/<h1 class="bf-hero__title"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
 assert.doesNotMatch(heroTitle, /Built to move/i, 'Black Friday hero must not include the Built to move subtitle');
+const heroGridRule = catalogueCss.match(/\.bf-hero__grid\{([^}]*)\}/)?.[1] || '';
+const heroFactsRule = catalogueCss.match(/\.bf-hero__facts\{([^}]*)\}/)?.[1] || '';
+assert.match(heroGridRule, /grid-template-columns:minmax\(0,1fr\)/, 'Black Friday hero must use a centered single-column layout');
+assert.match(heroGridRule, /justify-items:center/, 'Black Friday hero items must be centered horizontally');
+assert.match(heroGridRule, /text-align:center/, 'Black Friday hero copy must be centered');
+assert.match(heroFactsRule, /justify-content:center/, 'Black Friday hero facts must be centered');
+const heroSectionEnd = blackFriday.indexOf('</section>', blackFriday.indexOf('class="bf-hero'));
+const countdownIndex = blackFriday.indexOf('data-bf-countdown');
+const posterIndex = blackFriday.indexOf('class="bf-offer__poster"');
+assert.ok(heroSectionEnd !== -1 && countdownIndex > heroSectionEnd && posterIndex > countdownIndex, 'the countdown must sit between the hero copy and the offer poster');
+assert.match(blackFriday, /role="timer"/, 'Black Friday countdown must expose timer semantics');
+for (const unit of ['days', 'hours', 'minutes', 'seconds']) {
+  assert.ok(blackFriday.includes('data-countdown-' + unit), `Black Friday countdown is missing the ${unit} field`);
+}
+assert.match(blackFriday, /offerDeadline:'2026-11-30T23:59:59-05:00'/, 'Black Friday countdown must target November 30, 2026 at 11:59:59 PM EST');
+assert.match(blackFriday, /November 30, 2026/i, 'Black Friday countdown must show the expiry date');
+assert.match(blackFriday, /11:59 PM EST/i, 'Black Friday countdown must show the expiry time in EST');
 assert.match(blackFriday, /10 Black Friday/i, 'limited Shopify pack offer is missing');
 assert.match(blackFriday, /\$1,000/i, 'Shopify pack reference price is missing');
 assert.match(blackFriday, /\$200/i, 'Shopify pack offer price is missing');
-assert.match(blackFriday, /90% OFF/i, 'Shopify pack discount is missing');
+assert.match(blackFriday, /80% OFF/i, 'Shopify pack discount must use the requested 80% OFF badge');
+const offerPosterPath = join(ROOT, 'assets/blackfriday-offer-poster.png');
+assert.ok(existsSync(offerPosterPath), 'the supplied Black Friday offer poster asset is missing');
+assert.ok(statSync(offerPosterPath).size > 1024, 'the Black Friday offer poster must not be empty or truncated');
+assert.ok(blackFriday.includes('class="bf-offer__poster"'), 'the Shopify offer card must contain the supplied poster');
+assert.ok(blackFriday.includes('src="/assets/blackfriday-offer-poster.png"'), 'the Shopify offer card must load the supplied poster asset');
+assert.ok(blackFriday.includes('alt="Black Friday Shopify web design offer: save 80% on a $1,000 website for $200, limited to 10 customers."'), 'the Shopify offer poster must have descriptive alternative text');
 assert.match(catalogueCss, /\.bf-offers\{[^}]*grid-template-columns:minmax\(0,1fr\)/, 'Black Friday offer section must use a single full-width column');
 assert.doesNotMatch(blackFriday, /bf-offer--workshop/i, 'workshop offer card must be removed from the Black Friday page');
 assert.doesNotMatch(blackFriday, /data-workshop-checkout/i, 'workshop checkout trigger must be removed from the Black Friday page');
@@ -131,6 +154,20 @@ assert.deepEqual(stepCopy, [
 ], 'Black Friday process steps must use the requested copy');
 const offerTerms = blackFriday.match(/<section class="bf-terms wrap"[\s\S]*?<\/section>/)?.[0] || '';
 assert.ok(offerTerms.includes('Only 10 Shopify offer slots are available and will be offer strictly on first come first served basis. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.'), 'Black Friday offer notes must use the requested availability terms');
+const homeRecentSection = home.match(/<section class="work-rows wrap"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+const blackFridayRecentSection = blackFriday.match(/<section class="work-rows wrap"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+assert.ok(blackFridayRecentSection, 'Black Friday page must include the Recent Works section from the homepage');
+const normalizeMarkup = html => html.replace(/\s+/g, ' ').trim();
+assert.equal(normalizeMarkup(blackFridayRecentSection), normalizeMarkup(homeRecentSection), 'Black Friday Recent Works must reuse the same section markup as the homepage');
+const blackFridayRecentIds = Array.from(blackFridayRecentSection.matchAll(/<a class="work-row" data-id="([^"]+)" href="\/work\/([^"]+)\/"/g), match => match[1]);
+assert.deepEqual(blackFridayRecentIds, recentIds, 'Black Friday Recent Works must show the same projects in the same order as the homepage');
+for (const match of blackFridayRecentSection.matchAll(/<a class="work-row" data-id="([^"]+)" href="\/work\/([^"]+)\/"/g)) {
+  assert.equal(match[1], match[2], `Black Friday Recent Works link for ${match[1]} must open its matching case page`);
+}
+const offerTermsEnd = blackFriday.indexOf('</section>', blackFriday.indexOf('<section class="bf-terms'));
+const recentSectionIndex = blackFriday.indexOf('<section class="work-rows wrap"');
+assert.ok(offerTermsEnd !== -1 && recentSectionIndex > offerTermsEnd, 'Recent Works must follow the Black Friday Offer notes section');
+assert.equal(blackFriday.slice(offerTermsEnd + '</section>'.length, recentSectionIndex).trim(), '', 'Recent Works must sit immediately after Offer notes with no intervening content');
 assert.doesNotMatch(blackFriday, /bf-offer__foot/, 'the offer card process footer must be removed');
 assert.doesNotMatch(blackFriday, /bf-offer__note/, 'the offer card Selar and WhatsApp note must be removed');
 assert.doesNotMatch(blackFriday, /bfSetupNote/, 'the Black Friday setup warning must be removed');
@@ -251,6 +288,9 @@ assert.ok(thankYou.includes('Send me your Selar receipt and I will confirm your 
 assert.doesNotMatch(thankYou, /View both offers/, 'the secondary View both offers link must be removed');
 const whatsappButton = thankYou.match(/<a class="btn btn--solid"[^>]*href="https:\/\/wa\.me\/2348111417027[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1] || '';
 assert.match(whatsappButton, /<svg[^>]*class="wa-icon"[^>]*>[\s\S]*?<\/svg>\s*<span>complete your purchase<\/span>/, 'the WhatsApp icon must precede the complete your purchase label');
+const arrowIconSize = catalogueCss.match(/\.arr\{width:([^;]+);height:([^;]+)/)?.slice(1);
+const whatsappIconSize = catalogueCss.match(/\.btn \.wa-icon\{width:([^;]+);height:([^;]+)/)?.slice(1);
+assert.deepEqual(whatsappIconSize, arrowIconSize, 'thank-you WhatsApp icon must match the standard button arrow size');
 assert.doesNotMatch(catalogueCss, /\.bf-thanks__note\{[^}]*text-transform:uppercase/, 'thank-you receipt note must preserve sentence case');
 
 /* ---------- sitemap + robots ---------- */
