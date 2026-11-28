@@ -74,13 +74,18 @@ function fillCase(tpl, p) {
   const sub = (a, b) => { if (!tpl.includes(a)) throw new Error('case template missing: ' + a); tpl = tpl.replace(a, b); };
   sub('id="caseTitle" data-reveal></h1>', 'id="caseTitle" data-reveal>' + esc(p.title) + '</h1>');
   sub('id="caseRole"></p>', 'id="caseRole">' + esc(p.role) + '</p>');
+  sub('id="caseCredit"></p>', 'id="caseCredit">' + esc(p.credit || 'Design & code: Jordan Nwachukwu') + '</p>');
+  sub('id="caseLocation"></p>', 'id="caseLocation">' + esc(p.location || 'Aba, Nigeria ©') + '</p>');
   sub('id="caseYear"></p>', 'id="caseYear">' + esc(p.year) + '</p>');
   if (!/<img id="caseImg"[^>]*\/>/.test(tpl)) throw new Error('caseImg missing');
   tpl = tpl.replace(/<img id="caseImg"[^>]*\/>/, '<img id="caseImg" src="' + p.img + '" alt="' + esc(p.title + ' - project cover') + '" />');
   const m = p.media;
-  const vid = (id, src, label) => '<video id="' + id + '" data-casevideo muted loop playsinline preload="metadata" tabindex="0" aria-label="' + esc(label) + '" src="' + src + '" poster="' + m.poster + '"></video>';
+  const vid = (id, src, label, poster = m.poster) => '<video id="' + id + '" data-casevideo muted loop playsinline preload="metadata" tabindex="0" aria-label="' + esc(label) + '" src="' + src + '" poster="' + poster + '"></video>';
   tpl = tpl.replace(/<video id="caseTour"[^>]*><\/video>/, vid('caseTour', m.tour, p.title + ' desktop walkthrough - click to pause or play'));
-  tpl = tpl.replace(/<video id="caseFlow"[^>]*><\/video>/, vid('caseFlow', m.flow, p.title + ' secondary flow - click to pause or play'));
+  if (p.flowPortrait) {
+    sub('<figure class="case-block mbp" data-reveal><div class="screen"><video id="caseFlow"', '<figure class="case-block case-block--portrait" data-reveal><div class="screen screen--portrait"><video id="caseFlow"');
+  }
+  tpl = tpl.replace(/<video id="caseFlow"[^>]*><\/video>/, vid('caseFlow', m.flow, p.title + ' mobile walkthrough - click to pause or play', p.flowPortrait ? m.m[0] : m.poster));
   const shot = (id, src, alt) => '<img id="' + id + '" src="' + src + '" alt="' + esc(alt) + '" loading="lazy" />';
   tpl = tpl.replace(/<img id="caseDetail"[^>]*\/>/, shot('caseDetail', m.detail, p.title + ' - detail shot'));
   tpl = tpl.replace(/<img id="caseFull"[^>]*\/>/, shot('caseFull', m.full, p.title + ' - full-width site visual'));
@@ -93,7 +98,6 @@ function fillCase(tpl, p) {
   else sub(liveOpen, '<div class="case-live-row" style="display:none"><a class="btn" id="caseLive" target="_blank" rel="noopener">');
   sub('<span>Live site</span>', '<span>' + (p.url && p.url.charAt(0) === '/' ? 'Open mockup' : 'Live site') + '</span>');
   sub('id="caseDesc" data-reveal></p>', 'id="caseDesc" data-reveal>' + esc(p.desc) + '</p>');
-  sub('id="caseOutcome"></span>', 'id="caseOutcome">' + esc(p.outcome) + '</span>');
   sub('id="caseTags" data-reveal></div>', 'id="caseTags" data-reveal>' + p.tags.map(t => '<span class="card__tag">' + esc(t) + '</span>').join('') + '</div>');
   sub('id="caseNext" href="/work/">', 'id="caseNext" href="/work/' + next.id + '/">');
   sub('id="caseNextTitle"></span>', 'id="caseNextTitle">' + esc(next.title) + '</span>');
@@ -110,7 +114,7 @@ const postById = id => POSTS.find(p => p.id === id);
 function primaryCta(b, extra) {
   return b.pdf
     ? btn(b.pdf, 'Download free PDF', true, ' download' + (extra || ''))
-    : btn(b.wa, 'Buy on WhatsApp · ' + b.priceLabel, true, ' target="_blank" rel="noopener"' + (extra || ''));
+    : btn(b.purchaseUrl, 'Buy Now · ' + b.priceLabel, true, ' target="_blank" rel="noopener"' + (extra || ''));
 }
 function renderBooks() {
   return BOOKS.map(b =>
@@ -270,7 +274,7 @@ function fillBook(tpl, b) {
       '<div class="offer__cta">' + primaryCta(b) +
         (b.pdf ? btn('/resources/academy/', 'Want it taught live?', false) : '<a class="offer__mail" href="' + b.mail + '">Order by email instead' + ARR + '</a>') +
       '</div>' +
-      '<p class="offer__safe mono">' + (b.pdf ? 'Direct download · no signup · share the page, not the file' : 'Order via WhatsApp · PDF delivered after payment · usually within a day') + '</p>' +
+      '<p class="offer__safe mono">' + (b.pdf ? 'Direct download · no signup · share the page, not the file' : 'Purchase on Selar · PDF delivered after payment · usually within a day') + '</p>' +
     '</div></div>');
 
   sub('<div class="acc" id="bkFaq"></div>', '<div class="acc" id="bkFaq">' + renderFaq(b.faq) + '</div>');
@@ -362,7 +366,7 @@ const PAGES = [
     ogDesc: 'Everything I teach, written down. Books, a live bootcamp and honest field notes.' },
   { file: 'resources/books/index.html', partial: 'books', path: '/resources/books/', nav: 'resources', curtain: 'Books', ogType: 'website',
     title: 'Books - ' + SITE.name,
-    desc: 'Three practical books by Jordan Nwachukwu: Attention Hacking (free), Your First AI Staff (₦9,900) and JAPA FREE (₦15,000). Filter by topic and explore each floating 3D cover.',
+    desc: 'Three practical books by Jordan Nwachukwu: Attention Hacking (free), Your First AI Employee ($11 or N15,000) and Japa for free ($11 or N15,000). Filter by topic and explore each floating 3D cover.',
     ogDesc: 'Three practical books. Filter by topic, drag the 3D covers, and get direct access.' },
   { file: 'resources/academy/index.html', partial: 'academy', path: '/resources/academy/', nav: 'resources', curtain: 'Academy', ogType: 'website',
     title: 'Academy - ' + SITE.name,

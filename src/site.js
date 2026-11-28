@@ -540,8 +540,6 @@
     const page=$('#page-blackfriday'); if(!page||page.__bfBound) return; page.__bfBound=true;
     const cfg=window.__BF_CONFIG||{};
     const missing=v=>!v||/^REPLACE_/i.test(String(v).trim());
-    const setup=$('#bfSetupNote',page);
-    if(setup) setup.hidden=!missing(cfg.kitFormId)&&!missing(cfg.workshopCheckoutUrl);
     const modal=$('#bfOfferModal',page), form=$('#bfOfferForm',page);
     if(!modal||!form) return;
     const err=$('#bfFormErr',form), btn=$('button[type="submit"]',form);

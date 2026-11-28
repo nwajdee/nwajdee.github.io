@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -38,25 +38,108 @@ const ahWorkshop = read('ahworkshop/index.html');
 const books = read('resources/books/index.html');
 const academy = read('resources/academy/index.html');
 const thankYou = read('thankyou/index.html');
+const work = read('work/index.html');
+const jmks = read('work/jmks/index.html');
 const sitemap = read('sitemap.xml');
 const robots = read('robots.txt');
 
+/* ---------- work case pages omit outcome blocks ---------- */
+const workCasePages = readdirSync(join(ROOT, 'work'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && existsSync(join(ROOT, 'work', entry.name, 'index.html')))
+  .map(entry => entry.name + '/index.html');
+assert.ok(workCasePages.length > 0, 'work case pages must exist');
+for (const path of workCasePages) {
+  const html = read('work/' + path);
+  assert.doesNotMatch(html, /class="case-outcome"/, `${path} must not render an outcome block`);
+  assert.doesNotMatch(html, /id="caseOutcome"/, `${path} must not populate an outcome block`);
+}
+
+/* ---------- JMK's Hair: first showcase + accurate scope + captured media ---------- */
+const recentBlock = home.match(/<div id="recentRows">([\s\S]*?)<\/div>\s*<div class="work-rows__foot"/)?.[1] || '';
+const recentIds = Array.from(recentBlock.matchAll(/<a class="work-row" data-id="([^"]+)"/g), match => match[1]);
+assert.equal(recentIds[0], 'jmks', 'JMK\'s Hair must be the first recent-work row on the homepage');
+assert.equal(recentIds.filter(id => id === 'jmks').length, 1, 'JMK\'s Hair must appear exactly once in recent work');
+assert.ok(recentBlock.includes('src="/assets/work/jmks-cover.jpg"'), 'the homepage recent-work row must use the captured JMK\'s Hair cover');
+const cardsBlock = work.match(/<section class="cards wrap" id="cards">([\s\S]*?)<\/section>/)?.[1] || '';
+const cardIds = Array.from(cardsBlock.matchAll(/<article class="card" data-id="([^"]+)"/g), match => match[1]);
+assert.equal(cardIds[0], 'jmks', 'JMK\'s Hair must be the first showcase card on the Work page');
+assert.equal(cardIds.filter(id => id === 'jmks').length, 1, 'JMK\'s Hair must appear exactly once on the Work page');
+assert.ok(cardsBlock.includes('src="/assets/work/jmks-cover.jpg"'), 'the Work showcase card must use the captured JMK\'s Hair cover');
+assert.match(jmks, /id="caseRole">Storefront Design · Social Creative · Media Buying<\/p>/, 'JMK\'s role must name only storefront design, social creative and media buying');
+assert.match(jmks, /id="caseCredit">Storefront design, social creative &amp; media buying: Jordan Nwachukwu<\/p>/, 'JMK\'s credit line must match the confirmed scope');
+assert.match(jmks, /id="caseLocation">Indianapolis, United States<\/p>/, 'JMK\'s case page must show Indianapolis, United States');
+assert.match(jmks, /id="caseYear">2018<\/p>/, 'JMK\'s case page must show 2018');
+assert.doesNotMatch(jmks, /Design &amp; code: Jordan Nwachukwu/, 'JMK\'s case page must not claim design and code');
+assert.doesNotMatch(jmks, /Design · Build · Content/, 'the old unsupported JMK\'s role must be removed');
+assert.match(jmks, /A hair and beauty storefront shaped around product discovery and campaign-led merchandising\./, 'JMK\'s description must reflect storefront and campaign work');
+assert.match(jmks, /href="https:\/\/jmkshair\.com"/, 'JMK\'s case page must link to the live storefront');
+for (const tag of ['Ecommerce', 'Beauty', 'Storefront', 'Social Creative', 'Media Buying']) {
+  assert.ok(jmks.includes('>' + tag + '</span>'), `JMK\'s case page is missing the ${tag} tag`);
+}
+const jmksMedia = [
+  'cover.jpg', 'detail.jpg', 'full.jpg', 'm1.jpg', 'm2.jpg', 'm3.jpg',
+  'tour.mp4', 'flow.mp4', 'poster.jpg', 'loop.gif'
+];
+for (const file of jmksMedia) {
+  const path = join(ROOT, 'assets/work', 'jmks-' + file);
+  assert.ok(existsSync(path), `JMK\'s media asset ${file} is missing`);
+  assert.ok(statSync(path).size > 1024, `JMK\'s media asset ${file} is empty or truncated`);
+}
+for (const file of ['tour.mp4', 'flow.mp4']) {
+  assert.ok(jmks.includes('/assets/work/jmks-' + file), `JMK\'s case page must use the captured ${file}`);
+}
+assert.ok(jmks.includes('class="screen screen--portrait"'), 'the mobile recording needs a portrait presentation instead of a cropped desktop frame');
+
 /* ---------- Black Friday: Shopify only, workshop removed ---------- */
 assert.match(blackFriday, /<h1[^>]*>[^<]*Black Friday/i, 'Black Friday page needs a clear h1');
+const heroTitle = blackFriday.match(/<h1 class="bf-hero__title"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
+assert.doesNotMatch(heroTitle, /Built to move/i, 'Black Friday hero must not include the Built to move subtitle');
 assert.match(blackFriday, /10 Black Friday/i, 'limited Shopify pack offer is missing');
 assert.match(blackFriday, /\$1,000/i, 'Shopify pack reference price is missing');
 assert.match(blackFriday, /\$200/i, 'Shopify pack offer price is missing');
 assert.match(blackFriday, /90% OFF/i, 'Shopify pack discount is missing');
+assert.match(catalogueCss, /\.bf-offers\{[^}]*grid-template-columns:minmax\(0,1fr\)/, 'Black Friday offer section must use a single full-width column');
 assert.doesNotMatch(blackFriday, /bf-offer--workshop/i, 'workshop offer card must be removed from the Black Friday page');
 assert.doesNotMatch(blackFriday, /data-workshop-checkout/i, 'workshop checkout trigger must be removed from the Black Friday page');
 assert.match(blackFriday, /data-offer-modal-open/i, 'Shopify offer modal trigger is missing');
 assert.match(blackFriday, /role="dialog"/, 'offer modal dialog semantics are missing');
-assert.match(blackFriday, /REPLACE_WITH_KIT_BF2026_FORM_ID/, 'Kit form placeholder must be visible in generated configuration');
+const modalTitle = blackFriday.match(/<h2 class="bf-modal__title"[^>]*>([\s\S]*?)<\/h2>/)?.[1] || '';
+const modalDesc = blackFriday.match(/<p class="bf-modal__desc"[^>]*>([\s\S]*?)<\/p>/)?.[1] || '';
+const modalTitleRule = catalogueCss.match(/\.bf-modal__title\{([^}]*)\}/)?.[1] || '';
+const modalDescRule = catalogueCss.match(/\.bf-modal__desc\{([^}]*)\}/)?.[1] || '';
+assert.doesNotMatch(modalTitle, /<br\s*\/?>/i, 'offer modal heading must not contain a line break');
+assert.match(modalTitleRule, /text-align:center/, 'offer modal heading must be centered');
+assert.match(modalTitleRule, /text-wrap:nowrap/, 'offer modal heading must remain on one line');
+assert.equal(modalDesc, 'Fill in your details below to access the offer', 'offer modal subheading must use the requested copy');
+assert.match(modalDescRule, /text-align:center/, 'offer modal subheading must be centered');
+assert.doesNotMatch(blackFriday, /By continuing, you agree to receive emails/i, 'offer modal must not include the email consent text');
+assert.doesNotMatch(blackFriday, /class="bf-modal__fine"/, 'offer modal consent block must be removed');
+assert.match(blackFriday, /kitFormId:'10256435'/, 'Shopify offer modal must use the underlying form ID from the supplied Kit embed');
+assert.doesNotMatch(blackFriday, /kitFormId:'089c94f8ad'/, 'Shopify offer modal must not use the Kit embed UID as the form ID');
+assert.doesNotMatch(blackFriday, /REPLACE_WITH_KIT_BF2026_FORM_ID/, 'Shopify offer modal must not retain the Kit form placeholder');
 assert.match(blackFriday, /https:\/\/selar\.com\/189697cp9i/, 'Shopify Selar payment URL is missing');
-assert.match(blackFriday, /BF2026_shopify/, 'Kit tag configuration is missing');
+assert.match(blackFriday, /kitTag:'BF2026_shopify'/, 'Kit tag configuration must use the exact BF2026_shopify name');
+
+const processBlock = blackFriday.match(/<section class="bf-process wrap"[\s\S]*?<\/section>/)?.[0] || '';
+const processIntro = processBlock.match(/<div class="bf-process__head"[^>]*>[\s\S]*?<p>([\s\S]*?)<\/p>/)?.[1] || '';
+const stepCopy = Array.from(processBlock.matchAll(/<div class="bf-step"[^>]*>[\s\S]*?<p>([\s\S]*?)<\/p>/g), match => match[1]);
+assert.equal(processIntro, 'Three simple steps from Offer application to finally getting the Shopify website your brand deserves', 'Black Friday process intro must use the requested copy');
+assert.deepEqual(stepCopy, [
+  'Fill the short offer application form.',
+  'Checkout and purchase the $200 offer if still available.',
+  'Send your payment confirmation to receive your website project kickoff details.'
+], 'Black Friday process steps must use the requested copy');
+const offerTerms = blackFriday.match(/<section class="bf-terms wrap"[\s\S]*?<\/section>/)?.[0] || '';
+assert.ok(offerTerms.includes('Only 10 Shopify offer slots are available and will be offer strictly on first come first served basis. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.'), 'Black Friday offer notes must use the requested availability terms');
+assert.doesNotMatch(blackFriday, /bf-offer__foot/, 'the offer card process footer must be removed');
+assert.doesNotMatch(blackFriday, /bf-offer__note/, 'the offer card Selar and WhatsApp note must be removed');
+assert.doesNotMatch(blackFriday, /bfSetupNote/, 'the Black Friday setup warning must be removed');
+assert.ok(blackFriday.includes('<span>Unlock black Friday offer</span>'), 'the offer modal submit button must use the requested label');
+assert.doesNotMatch(blackFriday, /bf-modal__safe/, 'the offer modal Selar checkout caption must be removed');
 
 /* ---------- AI for Founders workshop ---------- */
-assert.match(aiWorkshop, /AI for Founders/i, 'AI workshop page is missing its renamed subject');
+const aiWorkshopHeading = aiWorkshop.match(/<h1 class="ws-hero__title"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
+assert.equal(aiWorkshopHeading, 'AI for Founders', 'AI workshop hero heading must use the requested name only');
 assert.match(aiWorkshop, /\$300/i, 'AI workshop reference price is missing');
 assert.match(aiWorkshop, /\$100/i, 'AI workshop offer price is missing');
 assert.match(aiWorkshop, /REPLACE_WITH_WORKSHOP_SELAR_URL/, 'AI workshop Selar placeholder is missing');
@@ -116,7 +199,40 @@ for (const id of BOOK_IDS) {
   assert.match(card, /Learn more/i, `${id} card needs a Learn more CTA`);
 }
 assert.match(books, /href="\/assets\/books\/attention-hacking\.pdf"[^>]* download/, 'Attention Hacking card needs a direct PDF access link');
-assert.ok(bookCards.some(card => /href="https:\/\/wa\.me\/2348111417027\?text=/.test(card) && /Buy on WhatsApp/.test(card)), 'paid book cards need direct WhatsApp access links');
+const paidBookCheckoutUrls = {
+  'your-first-ai-staff': 'https://selar.com/23x8m2q258',
+  'japa-free': 'https://selar.com/j9o17e34e7'
+};
+const buyLinks = html => html.split('</a>')
+  .filter(part => part.includes('<span>Buy Now · $11 or N15,000</span>'))
+  .map(part => part.slice(part.lastIndexOf('<a ')))
+  .map(part => part.match(/href="([^"]+)"/)?.[1])
+  .filter(Boolean);
+for (const id of ['your-first-ai-staff', 'japa-free']) {
+  const checkoutUrl = paidBookCheckoutUrls[id];
+  const card = bookCards.find(part => part.includes(`data-book="${id}"`));
+  assert.ok(card, `paid book card ${id} is missing`);
+  assert.match(card, /<span>Buy Now · \$11 or N15,000<\/span>/, `${id} card must show Buy Now before the updated price`);
+  assert.doesNotMatch(card, /Buy on WhatsApp/, `${id} card must not mention WhatsApp in its buy button`);
+  assert.deepEqual(buyLinks(card), [checkoutUrl], `${id} catalogue Buy Now must use its Selar checkout`);
+  const detail = read(`resources/books/${id}/index.html`);
+  assert.match(detail, /<span>Buy Now · \$11 or N15,000<\/span>/, `${id} detail page must use the updated buy button`);
+  assert.doesNotMatch(detail, /Buy on WhatsApp/, `${id} detail page must not mention WhatsApp in its buy button`);
+  assert.deepEqual(buyLinks(detail), [checkoutUrl, checkoutUrl, checkoutUrl], `${id} hero, sticky bar and offer Buy Now buttons must all use its Selar checkout`);
+  const offerSafe = detail.match(/<p class="offer__safe mono">([\s\S]*?)<\/p>/)?.[1] || '';
+  assert.match(offerSafe, /Purchase on Selar/, `${id} offer note must match its Selar checkout`);
+  assert.ok(detail.includes('$11 or N15,000'), `${id} detail page must show the updated price`);
+  if (id === 'your-first-ai-staff') {
+    assert.ok(detail.includes('<title>Your First AI Employee - $11 or N15,000 - Jordan Nwachukwu</title>'), 'the renamed book must use Your First AI Employee in its page title');
+  }
+  if (id === 'japa-free') {
+    assert.ok(detail.includes('<title>Japa for free - $11 or N15,000 - Jordan Nwachukwu</title>'), 'the renamed book must use Japa for free in its page title');
+  }
+}
+assert.doesNotMatch(read('src/data.mjs'), /Your First AI Staff|JAPA FREE/, 'old paid-book titles remain in the content data');
+assert.doesNotMatch(read('src/data.mjs'), /₦9,900|₦15,000/, 'stale paid-book prices remain in the content data');
+assert.doesNotMatch(read('build.mjs'), /Your First AI Staff|JAPA FREE/, 'old paid-book titles remain in generated metadata');
+assert.doesNotMatch(read('build.mjs'), /₦9,900|₦15,000/, 'stale paid-book prices remain in generated metadata');
 
 /* ---------- Books own their canonical breadcrumbs ---------- */
 for (const id of BOOK_IDS) {
@@ -126,11 +242,16 @@ for (const id of BOOK_IDS) {
   assert.doesNotMatch(crumbs, /href="\/resources\/academy\/"/, `${id} breadcrumb must not link to Academy`);
 }
 
-/* ---------- thank-you page (unchanged guarantees) ---------- */
+/* ---------- thank-you page ---------- */
 assert.match(thankYou, /<meta name="robots" content="noindex[^"]*"/, 'thank-you page must be noindex');
 assert.doesNotMatch(thankYou, /href="\/thankyou\/"/, 'thank-you page must not link to itself in navigation');
 assert.match(thankYou, /https:\/\/wa\.me\/2348111417027/, 'thank-you page must use Jordan’s WhatsApp number');
-assert.match(thankYou, /coupon/i, 'thank-you page must explain coupon redemption');
+assert.ok(thankYou.includes('Congratulations! You now have access to my Black Friday Shopify website offer. Click the button below to complete your purchase by sending me your payment confirmation on WhatsApp, activate your coupon and get your website project kickoff details.'), 'thank-you page must use the requested purchase copy');
+assert.ok(thankYou.includes('Send me your Selar receipt and I will confirm your coupon and next steps on WhatsApp.'), 'thank-you page must use the requested receipt note');
+assert.doesNotMatch(thankYou, /View both offers/, 'the secondary View both offers link must be removed');
+const whatsappButton = thankYou.match(/<a class="btn btn--solid"[^>]*href="https:\/\/wa\.me\/2348111417027[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1] || '';
+assert.match(whatsappButton, /<svg[^>]*class="wa-icon"[^>]*>[\s\S]*?<\/svg>\s*<span>complete your purchase<\/span>/, 'the WhatsApp icon must precede the complete your purchase label');
+assert.doesNotMatch(catalogueCss, /\.bf-thanks__note\{[^}]*text-transform:uppercase/, 'thank-you receipt note must preserve sentence case');
 
 /* ---------- sitemap + robots ---------- */
 assert.match(sitemap, /https:\/\/nwajdee\.github\.io\/blackfriday\//, 'Black Friday page must be in sitemap');

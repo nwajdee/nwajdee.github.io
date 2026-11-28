@@ -1,5 +1,5 @@
 /* ============================================================
-   DATA - Jordan's real work. Metrics stay bracketed.
+   DATA - Jordan's real work.
    Single source of truth for the static generator (build.mjs).
    ============================================================ */
 export const SITE = {
@@ -10,39 +10,40 @@ export const SITE = {
 };
 
 export const PROJECTS = [
+  {id:'jmks',title:"JMK's Hair",cat:'Beauty & Ecommerce',year:'2018',location:'Indianapolis, United States',img:'/assets/jmks.jpg',url:'https://jmkshair.com',role:'Storefront Design · Social Creative · Media Buying',
+   desc:'A hair and beauty storefront shaped around product discovery and campaign-led merchandising. I designed the storefront and promotional assets for social media, and handled media buying.',
+   credit:'Storefront design, social creative & media buying: Jordan Nwachukwu',flowPortrait:true,
+   tags:['Ecommerce','Beauty','Storefront','Social Creative','Media Buying']},
   {id:'bonita',title:'Bonita Foods',cat:'Ecom Design & Development',year:'2024',img:'/assets/bonita.jpg',url:'https://bonitafoods.com.ng',role:'Strategy · Build · Content',
    desc:'A Nigerian coconut-snack brand. I built the WooCommerce storefront, shaped the product story and packaging presentation, and ran the content and ad creative that point at it.',
-   tags:['WooCommerce','Content','Ad Creative','Media Buying'],outcome:'[ROAS] · [revenue lift] · [conversion rate] - figures supplied by Jordan.'},
+   tags:['WooCommerce','Content','Ad Creative','Media Buying']},
   {id:'rachy',title:'Rachy Clothing',cat:'Ecom Design & Development',year:'2024',img:'/assets/rachy.jpg',url:'https://rachyclothings.com',role:'Design · Build · Content',
    desc:'A contemporary fashion label. Shopify storefront, lookbook-style product photography direction, and a content engine feeding paid social.',
-   tags:['Shopify','Brand','Video','Media Buying'],outcome:'[hold rate] · [ROAS] · [AOV] - figures supplied by Jordan.'},
+   tags:['Shopify','Brand','Video','Media Buying']},
   {id:'camille',title:'Camille Bisou',cat:'Ecom Design & Development',year:'2023',img:'/assets/camille.jpg',url:'https://camillebisou.com',role:'Brand · Funnel · Build',
    desc:'A beauty brand built around a kiss. Identity direction, a conversion-focused funnel, and the storefront to carry it - from first ad to checkout.',
-   tags:['Brand Identity','Funnel','Shopify','CRO'],outcome:'[conversion rate] · [CAC] · [revenue] - figures supplied by Jordan.'},
+   tags:['Brand Identity','Funnel','Shopify','CRO']},
   {id:'luxe',title:'Luxe Party Shop',cat:'Ecommerce & Events',year:'2023',img:'/assets/luxe.jpg',url:'https://luxepartyshop.com',role:'Design · Build',
    desc:'Party and celebration supplies. A bright, browsable storefront with category architecture that makes a big catalogue feel simple.',
-   tags:['Ecommerce','UX','Catalogue','SEO'],outcome:'[sessions] · [conversion rate] - figures supplied by Jordan.'},
+   tags:['Ecommerce','UX','Catalogue','SEO']},
   {id:'luxeambiance',title:'Luxe Ambiance Events',cat:'Brand & Booking',year:'2024',img:'/assets/luxe.jpg',url:'https://luxeambianceevents.com',role:'Brand · Build',
    desc:'An events studio. Brand presence and a booking-led site that turns a scroll into an enquiry - elegant, fast, and clear about the offer.',
-   tags:['Brand','Booking Flow','Web','Content'],outcome:'[enquiries] · [booking rate] - figures supplied by Jordan.'},
-  {id:'jmks',title:"JMK's Hair",cat:'Beauty & Ecommerce',year:'2023',img:'/assets/jmks.jpg',url:'https://jmkshair.com',role:'Design · Build · Content',
-   desc:'A hair and beauty brand. Storefront, product presentation and the content that shows the result - built to sell a tactile product online.',
-   tags:['Ecommerce','Beauty','Content','Social'],outcome:'[ROAS] · [repeat rate] - figures supplied by Jordan.'},
+   tags:['Brand','Booking Flow','Web','Content']},
   {id:'acioe',title:'ACIOE',cat:'Organization & Web',year:'2022',img:'/assets/acioe.jpg',url:'https://acioe.com',role:'Design · Build',
    desc:'An organization’s public home. Clear information architecture, event and programme pages, and a credible, fast web presence.',
-   tags:['Web','Information Architecture','CMS'],outcome:'[traffic] · [engagement] - figures supplied by Jordan.'},
+   tags:['Web','Information Architecture','CMS']},
   {id:'acioefoundation',title:'ACIOE Foundation',cat:'NGO & Web',year:'2022',img:'/assets/acioe.jpg',url:'https://acioefoundation.org',role:'Design · Build',
    desc:'The foundation arm. A mission-led site that communicates impact and makes it easy to support, learn and get involved.',
-   tags:['NGO','Web','Storytelling','CMS'],outcome:'[reach] · [donations] - figures supplied by Jordan.'},
+   tags:['NGO','Web','Storytelling','CMS']},
   {id:'ai-studio',title:'AI Video Studio',cat:'Product & Development',year:'2025',img:'/assets/ai-studio.jpg',url:null,role:'Founder · Product · Engineering',
    desc:'My own product: an AI video studio that turns a brief into edited, on-brand video. Prompt-to-timeline generation, built solo with AI assistance.',
-   tags:['Next.js','AI','Video','Product'],outcome:'[users] · [renders] · [MRR] - figures supplied by Jordan.'},
+   tags:['Next.js','AI','Video','Product']},
   {id:'saas',title:'Multi-tenant SaaS',cat:'Product & Engineering',year:'2025',img:'/assets/saas.jpg',url:null,role:'Founder · Architecture · Engineering',
    desc:'A multi-tenant software platform - tenant isolation, billing, dashboards and the architecture to scale it. Proof I can ship real software, not just storefronts.',
-   tags:['Architecture','Multi-tenant','React','API'],outcome:'[tenants] · [uptime] · [MRR] - figures supplied by Jordan.'},
+   tags:['Architecture','Multi-tenant','React','API']},
   {id:'study-abroad',title:'Study Abroad For Free',cat:'Info Product & Funnel',year:'2025',img:'/assets/study-abroad.jpg',url:null,role:'Author · Funnel · Build',
    desc:'A paid report and opportunity-signal framework that shows people how to study abroad without paying. The product, the funnel and the launch, end to end.',
-   tags:['Info Product','Funnel','Copy','Launch'],outcome:'[copies sold] · [refund rate] - figures supplied by Jordan.'}
+   tags:['Info Product','Funnel','Copy','Launch']}
 ];
 
 export const SERVICES = [
@@ -53,7 +54,7 @@ export const SERVICES = [
   {n:'App Development',d:'Web apps and SaaS products - Next.js, React, and the architecture to scale them.'}
 ];
 
-export const RECENT = ['bonita','rachy','camille','ai-studio'];
+export const RECENT = ['jmks','bonita','rachy','camille','ai-studio'];
 
 /* ---------- captured media (assets/work/) ----------
    Covers, HD screenshots, product-page detail, mobile screens,
@@ -156,10 +157,11 @@ export const BOOKS = [
     desc: 'Attention Hacking by Jordan Nwachukwu - free ebook. The eye-tracking science of why people stop scrolling, and 7 hacks for creating irresistible content.'
   },
   {
-    id: 'your-first-ai-staff', title: 'Your First AI Staff', category: 'AI',
+    id: 'your-first-ai-staff', title: 'Your First AI Employee', category: 'AI',
     subtitle: 'One weekend. Zero salary.',
     eyebrow: 'For busy solo business owners · no coding needed',
-    price: 9900, priceLabel: '₦9,900', format: 'PDF + prompt pack',
+    price: 15000, priceLabel: '$11 or N15,000', format: 'PDF + prompt pack',
+    purchaseUrl: 'https://selar.com/23x8m2q258',
     accent: ['#7C8CFF', '#455CE9'], brand: '#455CE9',
     hook: 'You\'re not lazy. You\'re doing six jobs.',
     lede: 'You are the CEO, the marketer, the content creator, the ad person, the customer service desk and the sales closer. That is 40 to 70 hours a week of work that is not the thing you are good at. Hire six AI staff this weekend and pay ₦0 salary.',
@@ -216,19 +218,20 @@ export const BOOKS = [
       { q: 'Will my WhatsApp get banned?', a: 'Customer chats use Meta Business Agent, an official WhatsApp Business feature. Your behind-the-scenes staff live in Telegram. Chapter 11 covers safety, privacy and handover rules.' },
       { q: 'I already use ChatGPT. What\'s different?', a: 'ChatGPT forgets you every new chat and only answers when asked. Your AI staff remember your business, work on a schedule and message you first - a team of specialists, not one general assistant.' },
       { q: 'Meta Business Agent isn\'t in my app yet. Is the book useless?', a: 'No. Meta is rolling it out market by market; the book says to update and re-check. Everything else - Hermes, the Business Brain, the six staff - works without it.' },
-      { q: 'What exactly do I get for ₦9,900?', a: 'The PDF guide, the prompt pack and the six job descriptions. Order on WhatsApp and you receive the download link after payment - usually within a day.' }
+      { q: 'What exactly do I get for $11 or N15,000?', a: 'The PDF guide, the prompt pack and the six job descriptions. Order on WhatsApp and you receive the download link after payment - usually within a day.' }
     ],
     ugc: [
       { src: U + 'your-first-ai-staff-1.jpg', cap: 'Styled shoot · evening setup, variant B cover' },
       { src: U + 'your-first-ai-staff-2.jpg', cap: 'Styled shoot · co-working desk, variant A cover' }
     ],
-    desc: 'Your First AI Staff by Jordan Nwachukwu - ₦9,900. Hire six AI staff in one weekend: content, follow-ups and customer chats. No coding, zero salary.'
+    desc: 'Your First AI Employee by Jordan Nwachukwu - $11 or N15,000. Hire six AI staff in one weekend: content, follow-ups and customer chats. No coding, zero salary.'
   },
   {
-    id: 'japa-free', title: 'JAPA FREE', category: 'Japa',
+    id: 'japa-free', title: 'Japa for free', category: 'Japa',
     subtitle: 'The no-agent guide to fully funded study abroad',
     eyebrow: '2027 intake edition · checked 6-8 Oct 2026',
-    price: 15000, priceLabel: '₦15,000', format: 'PDF + fill-in templates',
+    price: 15000, priceLabel: '$11 or N15,000', format: 'PDF + fill-in templates',
+    purchaseUrl: 'https://selar.com/j9o17e34e7',
     accent: ['#4CC38A', '#0B3D2E'], brand: '#0B3D2E',
     hook: 'Get paid to relocate & study abroad',
     lede: 'Most Nigerians believe studying abroad means selling land or paying an agent ₦500,000 to "process" what you could do yourself. The best routes work the other way round: tuition covered, a monthly stipend, sometimes a flight - and in Europe, a PhD that is a salaried job.',
@@ -286,13 +289,13 @@ export const BOOKS = [
       { q: 'Are the deadlines and fees current?', a: 'Everything was researched 6-8 October 2026, mostly on official pages, and every fact carries a tag: "check the official page" or "estimate". Rules change; the official page always wins.' },
       { q: 'Do you guarantee admission, a scholarship or a visa?', a: 'No, and nobody honest can. What you get is a clear map, honest odds and the workflows to apply properly without an agent. Your result depends on your profile, your effort and each panel\'s decision.' },
       { q: 'Can my family come with me?', a: 'Depends on the route. Most UK taught master\'s students can no longer bring dependants; PhD/research and government-sponsored students on longer courses can. The guide flags family rules per route.' },
-      { q: 'Why pay ₦15,000 for information that is free online?', a: 'The routes are free; the work is not. Ranking 43 routes, verifying rules, building naira budgets, visa workflows, templates and a deadline calendar is weeks of research you would otherwise do alone - or pay an agent far more to do badly.' }
+      { q: 'Why pay $11 or N15,000 for information that is free online?', a: 'The routes are free; the work is not. Ranking 43 routes, verifying rules, building naira budgets, visa workflows, templates and a deadline calendar is weeks of research you would otherwise do alone - or pay an agent far more to do badly.' }
     ],
     ugc: [
       { src: U + 'japa-free-1.jpg', cap: 'Styled shoot · application desk, variant A cover' },
       { src: U + 'japa-free-2.jpg', cap: 'Styled shoot · departure lounge, variant B cover' }
     ],
-    desc: 'JAPA FREE by Jordan Nwachukwu - ₦15,000. The no-agent guide to fully funded study abroad: 43 routes ranked for Nigerians, 2027 intake edition.'
+    desc: 'Japa for free by Jordan Nwachukwu - $11 or N15,000. The no-agent guide to fully funded study abroad: 43 routes ranked for Nigerians, 2027 intake edition.'
   }
 ];
 for (const b of BOOKS) {
@@ -302,10 +305,9 @@ for (const b of BOOKS) {
   };
   b.href = '/resources/books/' + b.id + '/';
   b.pdf = b.price === null ? '/assets/books/attention-hacking.pdf' : null;
-  b.wa = 'https://wa.me/2348111417027?text=' + encodeURIComponent('Hi Jordan, I want to order ' + b.title + ' (' + b.priceLabel + '). Please send payment details and the download link.');
   b.mail = 'mailto:nwajdee1@gmail.com?subject=' + encodeURIComponent('Order: ' + b.title + ' (' + b.priceLabel + ')');
 }
-// JAPA FREE leads with the alternate stamp cover (the departure-lounge /
+// Japa for free leads with the alternate stamp cover (the departure-lounge /
 // boarding-pass shoot); the mail-slot cover stays as the alternate front.
 const japa = BOOKS.find(b => b.id === 'japa-free');
 [japa.covers.a.front, japa.covers.b.front] = [japa.covers.b.front, japa.covers.a.front];
