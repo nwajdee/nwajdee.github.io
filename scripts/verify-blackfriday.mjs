@@ -93,13 +93,16 @@ assert.ok(jmks.includes('class="screen screen--portrait"'), 'the mobile recordin
 /* ---------- Black Friday: Shopify only, workshop removed ---------- */
 assert.match(blackFriday, /<h1[^>]*>[^<]*Black Friday/i, 'Black Friday page needs a clear h1');
 const heroTitle = blackFriday.match(/<h1 class="bf-hero__title"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '';
+assert.equal(heroTitle, 'Own a $1000 shopify store for just $200 this black friday', 'Black Friday hero must use the requested headline');
 assert.doesNotMatch(heroTitle, /Built to move/i, 'Black Friday hero must not include the Built to move subtitle');
+const heroTitleRules = [...catalogueCss.matchAll(/\.bf-hero__title\{([^}]*)\}/g)].map(match => match[1]);
+assert.equal(heroTitleRules.length, 1, 'Black Friday hero headline must inherit one responsive type scale across breakpoints');
+assert.match(heroTitleRules[0], /font-size:clamp\(2\.6rem,6\.2vw,6rem\)/, 'Black Friday hero headline must use the approved responsive type scale');
 const heroGridRule = catalogueCss.match(/\.bf-hero__grid\{([^}]*)\}/)?.[1] || '';
-const heroFactsRule = catalogueCss.match(/\.bf-hero__facts\{([^}]*)\}/)?.[1] || '';
 assert.match(heroGridRule, /grid-template-columns:minmax\(0,1fr\)/, 'Black Friday hero must use a centered single-column layout');
 assert.match(heroGridRule, /justify-items:center/, 'Black Friday hero items must be centered horizontally');
 assert.match(heroGridRule, /text-align:center/, 'Black Friday hero copy must be centered');
-assert.match(heroFactsRule, /justify-content:center/, 'Black Friday hero facts must be centered');
+assert.doesNotMatch(blackFriday, /class="[^"]*\bbf-hero__facts\b[^"]*"/, 'Black Friday hero facts row must be removed');
 const heroSectionEnd = blackFriday.indexOf('</section>', blackFriday.indexOf('class="bf-hero'));
 const countdownIndex = blackFriday.indexOf('data-bf-countdown');
 const posterIndex = blackFriday.indexOf('class="bf-offer__poster"');
@@ -111,7 +114,7 @@ for (const unit of ['days', 'hours', 'minutes', 'seconds']) {
 assert.match(blackFriday, /offerDeadline:'2026-11-30T23:59:59-05:00'/, 'Black Friday countdown must target November 30, 2026 at 11:59:59 PM EST');
 assert.match(blackFriday, /November 30, 2026/i, 'Black Friday countdown must show the expiry date');
 assert.match(blackFriday, /11:59 PM EST/i, 'Black Friday countdown must show the expiry time in EST');
-assert.match(blackFriday, /10 Black Friday/i, 'limited Shopify pack offer is missing');
+assert.match(blackFriday, /limited to 10 customers/i, 'limited Shopify offer availability must remain visible');
 assert.match(blackFriday, /\$1,000/i, 'Shopify pack reference price is missing');
 assert.match(blackFriday, /\$200/i, 'Shopify pack offer price is missing');
 assert.match(blackFriday, /80% OFF/i, 'Shopify pack discount must use the requested 80% OFF badge');
@@ -122,6 +125,13 @@ assert.ok(blackFriday.includes('class="bf-offer__poster"'), 'the Shopify offer c
 assert.ok(blackFriday.includes('src="/assets/blackfriday-offer-poster.png"'), 'the Shopify offer card must load the supplied poster asset');
 assert.ok(blackFriday.includes('alt="Black Friday Shopify web design offer: save 80% on a $1,000 website for $200, limited to 10 customers."'), 'the Shopify offer poster must have descriptive alternative text');
 assert.match(catalogueCss, /\.bf-offers\{[^}]*grid-template-columns:minmax\(0,1fr\)/, 'Black Friday offer section must use a single full-width column');
+const offerLede = blackFriday.match(/<p class="bf-offer__lede">([\s\S]*?)<\/p>/)?.[1] || '';
+assert.equal(offerLede, 'A special offer for ecommerce founders who are finally ready to launch a live storefront for their business', 'Shopify offer introduction must use the requested copy');
+const offerBodyRule = catalogueCss.match(/\.bf-offer__body\{([^}]*)\}/)?.[1] || '';
+const offerPriceRule = catalogueCss.match(/\.bf-price\{([^}]*)\}/)?.[1] || '';
+assert.match(offerBodyRule, /align-items:center/, 'Black Friday offer body content must be centered horizontally');
+assert.match(offerBodyRule, /text-align:center/, 'Black Friday offer body copy must be centered');
+assert.match(offerPriceRule, /justify-content:center/, 'Black Friday offer price row must be centered');
 assert.doesNotMatch(blackFriday, /bf-offer--workshop/i, 'workshop offer card must be removed from the Black Friday page');
 assert.doesNotMatch(blackFriday, /data-workshop-checkout/i, 'workshop checkout trigger must be removed from the Black Friday page');
 assert.match(blackFriday, /data-offer-modal-open/i, 'Shopify offer modal trigger is missing');

@@ -6,7 +6,7 @@ export const SITE = {
   origin: 'https://nwajdee.github.io',
   name: 'Jordan Nwachukwu',
   role: 'Designer, Developer & Marketer',
-  portrait: '/assets/hero-portrait-v2.jpg'
+  portrait: '/assets/hero-portrait.webp'
 };
 
 export const PROJECTS = [
