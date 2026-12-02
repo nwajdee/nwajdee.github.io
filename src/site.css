@@ -558,7 +558,7 @@ a.work-row,a.card__open{text-decoration:none;color:inherit}
 .footer__socials--icons{gap:.35rem}
 .footer__socials--icons a{width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:50%}
 .footer__socials--icons svg{display:block;width:16px;height:16px;fill:currentColor}
-@media(max-width:680px){.footer__bottom{flex-direction:column;align-items:flex-start;gap:1.6rem}.footer__col .k{font-size:.75rem}}
+@media(max-width:680px){.footer__bottom{flex-direction:column;align-items:center;gap:1.6rem}.footer__col{display:flex;flex-direction:column;align-items:center;text-align:center}.footer__col--badge{justify-content:center}.footer__col .k{font-size:.75rem}}
 
 /* ============================================================
    REVEAL

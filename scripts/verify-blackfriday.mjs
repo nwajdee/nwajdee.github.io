@@ -158,9 +158,9 @@ const processIntro = processBlock.match(/<div class="bf-process__head"[^>]*>[\s\
 const stepCopy = Array.from(processBlock.matchAll(/<div class="bf-step"[^>]*>[\s\S]*?<p>([\s\S]*?)<\/p>/g), match => match[1]);
 assert.equal(processIntro, 'Three simple steps from Offer application to finally getting the Shopify website your brand deserves', 'Black Friday process intro must use the requested copy');
 assert.deepEqual(stepCopy, [
-  'Fill the short offer application form.',
-  'Checkout and purchase the $200 offer if still available.',
-  'Send your payment confirmation to receive your website project kickoff details.'
+  'Fill out the quick offer application form.',
+  'Complete your secure checkout on Selar (limited slots).',
+  'Send your payment confirmation on WhatsApp to secure your kickoff details.'
 ], 'Black Friday process steps must use the requested copy');
 const offerTerms = blackFriday.match(/<section class="bf-terms wrap"[\s\S]*?<\/section>/)?.[0] || '';
 assert.ok(offerTerms.includes('Only 10 Shopify offer slots are available and will be offer strictly on first come first served basis. Terms and conditions apply. Final scope, store requirements and timeline are confirmed before kickoff.'), 'Black Friday offer notes must use the requested availability terms');
