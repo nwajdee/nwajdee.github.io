@@ -617,7 +617,7 @@
       if(missing(cfg.shopifyCheckoutUrl)){ fail('The secure checkout link is not available yet. Please try again shortly.'); return; }
       setBusy(btn,true,'Saving your access…');
       try{
-        const good=await kitOk(await kitPost(cfg.kitFormId,kitData(email.value.trim(),name.value.trim())));
+        const good=await kitOk(await kitPost(cfg.kitFormId,kitData(email.value.trim(),name.value.trim(),{tag:cfg.kitTag})));
         if(!good) throw new Error('kit failed');
         if(dead) return;
         window.location.assign(cfg.shopifyCheckoutUrl);
